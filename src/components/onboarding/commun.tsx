@@ -5,6 +5,8 @@ import { ArrowUpRight, Download } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { Bouton, Pastille } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/client";
+import { LOCALE, type Langue } from "@/i18n/langues";
 import { telecharger } from "@/lib/stockage";
 import type { Ressource } from "@/data/onboarding";
 
@@ -24,6 +26,7 @@ export function ElementCochable({
   ressource?: Ressource;
   prioritaire?: boolean;
 }) {
+  const t = useT();
   const idCase = `case-${id}`;
   return (
     <li
@@ -49,7 +52,7 @@ export function ElementCochable({
         {libelle}
         {prioritaire && !coche && (
           <Pastille ton="accent" className="ml-2 align-middle">
-            Prioritaire pour votre profil
+            {t("Prioritaire pour votre profil", "Priority for your profile")}
           </Pastille>
         )}
       </label>
@@ -84,20 +87,21 @@ export function ActionsExport({
   /** Version du Markdown utilisée pour la copie (sans date). */
   apercu: string;
 }) {
+  const t = useT();
   return (
     <div className="hors-impression flex flex-wrap items-center gap-1.5">
       <Bouton variante="primaire" taille="sm" onClick={() => telecharger(nomFichier, construire())}>
         <Download className="size-3.5" aria-hidden />
-        Exporter en Markdown
+        {t("Exporter en Markdown", "Export as Markdown")}
       </Bouton>
-      <BoutonCopier texte={apercu} libelle="Copier le Markdown" />
+      <BoutonCopier texte={apercu} libelle={t("Copier le Markdown", "Copy Markdown")} />
     </div>
   );
 }
 
 export const pourcentage = (fait: number, total: number) => (total === 0 ? 0 : Math.round((fait / total) * 100));
 
-/** Date du jour au format français ; à n'appeler que dans un gestionnaire d'événement. */
-export function dateDuJour(): string {
-  return new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+/** Date du jour au format de la langue ; à n'appeler que dans un gestionnaire d'événement. */
+export function dateDuJour(langue: Langue = "fr"): string {
+  return new Date().toLocaleDateString(LOCALE[langue], { day: "numeric", month: "long", year: "numeric" });
 }
