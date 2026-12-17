@@ -49,7 +49,7 @@ One line per hypothesis: the analysis that settles it, the source, the owner, th
 
 ### 5. Iterate and kill
 
-Review the tree every week, at the [weekly check-in](/templates/point-hebdo). Each hypothesis receives a verdict: confirmed, qualified or killed. A killed hypothesis is a result: it is recorded with its evidence and replaced. If the initial answer falls, rewrite the key question rather than adjusting the analyses.
+Review the tree every week, at the [weekly update](/templates/point-hebdo). Each hypothesis receives a verdict: confirmed, qualified or killed. A killed hypothesis is a result: it is recorded with its evidence and replaced. If the initial answer falls, rewrite the key question rather than adjusting the analyses.
 
 ## Example
 
