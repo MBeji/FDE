@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
-import type { ComponentProps, ComponentType, KeyboardEvent, ReactNode } from "react";
+import { useId, type ComponentProps, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
+import { T } from "@/i18n/Texte";
 import { cn } from "@/lib/cn";
 
 /* Primitives d'interface partagées, sans état (utilisables côté serveur comme côté client). */
@@ -18,10 +19,16 @@ export function EnTetePage({
   children?: ReactNode;
   fil?: { href: string; nom: string }[];
 }) {
+  // Ce composant sert côté serveur comme côté client : le nom accessible bilingue passe par un
+  // élément masqué (<T>) référencé par aria-labelledby, faute de pouvoir traduire l'attribut ici.
+  const idFil = useId();
   return (
     <header className="mb-8 lg:mb-10">
       {fil && (
-        <nav aria-label="Breadcrumb" className="hors-impression mb-4 flex flex-wrap items-center gap-1 text-[0.8rem] text-ink-3">
+        <nav aria-labelledby={idFil} className="hors-impression mb-4 flex flex-wrap items-center gap-1 text-[0.8rem] text-ink-3">
+          <span id={idFil} hidden>
+            <T fr="Fil d'Ariane" en="Breadcrumb" />
+          </span>
           {fil.map((f) => (
             <span key={f.href} className="flex items-center gap-1">
               <Link href={f.href} className="hover:text-ink">
@@ -210,15 +217,23 @@ export const CLASSES_SAISIE =
 /** Barre de progression : le fond est une teinte plus claire de la même couleur. */
 export function Jauge({ valeur, className, libelle }: { valeur: number; className?: string; libelle?: string }) {
   const pct = Math.round(Math.max(0, Math.min(1, valeur)) * 100);
+  // Libellé par défaut bilingue : élément masqué référencé par aria-labelledby (voir EnTetePage).
+  const idLibelle = useId();
   return (
     <div
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={libelle ?? "Progress"}
+      aria-label={libelle}
+      aria-labelledby={libelle ? undefined : idLibelle}
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-accent-soft", className)}
     >
+      {!libelle && (
+        <span id={idLibelle} hidden>
+          <T fr="Avancement" en="Progress" />
+        </span>
+      )}
       <div className="h-full rounded-full bg-series-1 transition-[width]" style={{ width: `${pct}%` }} />
     </div>
   );

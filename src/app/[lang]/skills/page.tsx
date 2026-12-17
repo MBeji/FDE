@@ -3,18 +3,30 @@ import Link from "@/components/Lien";
 import { ArrowRight, Hand, Landmark, Plug } from "lucide-react";
 import { Bibliotheque, type ElementBibliotheque } from "@/components/Bibliotheque";
 import { EnTetePage, TitreSection, classesBouton } from "@/components/ui";
-import { ACCES_AGENTS } from "@/data/skills";
-import { skills, taxonomieSkills, workflows } from "@/lib/content";
-import { nomRole, nomSousProcessus, nomStatut, rangEtape } from "@/lib/skills";
+import { skills as donneesSkills } from "@/data/i18n/skills";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
+import { contenuDe } from "@/lib/content";
+import { libellesSkills, rangEtape } from "@/lib/skills";
 
-export const metadata: Metadata = {
-  title: "Skills IA",
-  description:
-    "La bibliothèque partagée de skills IA : un skill par activité du cycle de vie d'un projet, de l'avant-vente à l'exploitation, classé, versionné et mobilisable par les agents.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const l = await langue();
+  return {
+    title: tr(l, "Skills IA", "AI skills"),
+    description: tr(
+      l,
+      "La bibliothèque partagée de skills IA : un skill par activité du cycle de vie d'un projet, de l'avant-vente à l'exploitation, classé, versionné et mobilisable par les agents.",
+      "The shared library of AI skills: one skill per activity in a project's lifecycle, from pre-sales to operations, classified, versioned and usable by agents.",
+    ),
+  };
+}
 
-export default function PageSkills() {
-  const { etapes, roles, domaines, technologies, casUsage, statuts } = taxonomieSkills;
+export default async function PageSkills() {
+  const l = await langue();
+  const { skills, workflows } = contenuDe(l);
+  const { ACCES_AGENTS } = donneesSkills(l);
+  const { taxonomie, nomRole, nomSousProcessus, nomStatut } = libellesSkills(l);
+  const { etapes, roles, domaines, technologies, casUsage, statuts } = taxonomie;
   const tousLesCas = casUsage.map((c) => c.id);
   const statutsPresents = statuts.filter((st) => skills.some((s) => s.statut === st.id));
 
@@ -27,7 +39,8 @@ export default function PageSkills() {
       { nom: nomRole(s.role), ton: s.role === "binome" ? "neutre" : "accent" },
       { nom: nomSousProcessus(s.etape, s.sousProcessus) },
       ...(s.statut === "publie" ? [] : [{ nom: nomStatut(s.statut) }]),
-      ...(s.aReviser ? [{ nom: "À réviser" }] : []),
+      ...(s.aReviser ? [{ nom: tr(l, "À réviser", "Due for review") }] : []),
+      ...(s.traduit ? [] : [{ nom: "In French" }]),
     ],
     valeurs: {
       // Un skill du binôme concerne les deux rôles ; un skill « tout projet » concerne tous les cas d'usage.
@@ -43,22 +56,26 @@ export default function PageSkills() {
   return (
     <>
       <EnTetePage
-        surtitre="Assets IA"
-        titre="Bibliothèque de skills IA"
-        chapo="Le savoir-faire du pool, écrit pour être exécuté par des agents : un skill par activité du cycle de vie d'un projet, de l'avant-vente au transfert en exploitation. Chaque skill dit quand intervenir, de quoi partir, comment procéder, quoi produire et où s'arrêter pour laisser décider un humain."
+        surtitre={tr(l, "Assets IA", "AI assets")}
+        titre={tr(l, "Bibliothèque de skills IA", "AI skills library")}
+        chapo={tr(
+          l,
+          "Le savoir-faire du pool, écrit pour être exécuté par des agents : un skill par activité du cycle de vie d'un projet, de l'avant-vente au transfert en exploitation. Chaque skill dit quand intervenir, de quoi partir, comment procéder, quoi produire et où s'arrêter pour laisser décider un humain.",
+          "The pool's know-how, written to be executed by agents: one skill per activity in a project's lifecycle, from pre-sales to handover to operations. Each skill says when to step in, what to start from, how to proceed, what to produce and where to stop and let a human decide.",
+        )}
       >
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/skills/workflows" className={classesBouton("primaire")}>
-            Workflows agentiques
+            {tr(l, "Workflows agentiques", "Agentic workflows")}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
           <Link href="/skills/gouvernance" className={classesBouton("secondaire")}>
             <Landmark className="size-4" aria-hidden />
-            Gouvernance
+            {tr(l, "Gouvernance", "Governance")}
           </Link>
           <Link href="#agents" className={classesBouton("discret")}>
             <Plug className="size-4" aria-hidden />
-            Brancher un agent
+            {tr(l, "Brancher un agent", "Connect an agent")}
           </Link>
         </div>
       </EnTetePage>
@@ -66,8 +83,12 @@ export default function PageSkills() {
       <section aria-labelledby="titre-cycle" className="mb-12">
         <TitreSection
           id="titre-cycle"
-          titre="Le cycle de vie couvert"
-          description={`${skills.length} skills sur ${etapes.length} étapes, portés par le FDE Design, le FDE Build ou le binôme.`}
+          titre={tr(l, "Le cycle de vie couvert", "The lifecycle covered")}
+          description={tr(
+            l,
+            `${skills.length} skills sur ${etapes.length} étapes, portés par le FDE Design, le FDE Build ou le binôme.`,
+            `${skills.length} skills across ${etapes.length} stages, carried by the FDE Design, the FDE Build or the pair.`,
+          )}
         />
         <ol className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
           {etapes.map((e) => {
@@ -97,9 +118,13 @@ export default function PageSkills() {
       <section aria-labelledby="titre-workflows" className="mb-12">
         <TitreSection
           id="titre-workflows"
-          titre="Workflows agentiques"
-          description="Des enchaînements de skills pour traiter une situation de bout en bout, avec leurs points de contrôle humains."
-          action={{ href: "/skills/workflows", nom: "Tous les workflows" }}
+          titre={tr(l, "Workflows agentiques", "Agentic workflows")}
+          description={tr(
+            l,
+            "Des enchaînements de skills pour traiter une situation de bout en bout, avec leurs points de contrôle humains.",
+            "Sequences of skills that handle a situation end to end, with their human checkpoints.",
+          )}
+          action={{ href: "/skills/workflows", nom: tr(l, "Tous les workflows", "All workflows") }}
         />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {workflows.map((w) => {
@@ -115,7 +140,11 @@ export default function PageSkills() {
                   <span>{w.etapes.length} skills</span>
                   <span className="flex items-center gap-1">
                     <Hand className="size-3" aria-hidden />
-                    {controles} contrôle{controles > 1 ? "s" : ""} humain{controles > 1 ? "s" : ""}
+                    {tr(
+                      l,
+                      `${controles} contrôle${controles > 1 ? "s" : ""} humain${controles > 1 ? "s" : ""}`,
+                      `${controles} human checkpoint${controles > 1 ? "s" : ""}`,
+                    )}
                   </span>
                 </p>
               </Link>
@@ -127,29 +156,37 @@ export default function PageSkills() {
       <section aria-labelledby="titre-skills">
         <TitreSection
           id="titre-skills"
-          titre="Tous les skills"
-          description="Classés par étape du cycle de vie. Filtrez par rôle, domaine métier, technologie ou cas d'usage."
+          titre={tr(l, "Tous les skills", "All skills")}
+          description={tr(
+            l,
+            "Classés par étape du cycle de vie. Filtrez par rôle, domaine métier, technologie ou cas d'usage.",
+            "Grouped by lifecycle stage. Filter by role, business domain, technology or use case.",
+          )}
         />
         <Bibliotheque
           elements={elements}
-          placeholder="Filtrer les skills…"
+          placeholder={tr(l, "Filtrer les skills…", "Filter skills…")}
           groupes={etapes.map((e) => ({
             valeur: e.id,
             nom: `${rangEtape(e.id)}. ${e.nom}`,
             description: e.resume,
           }))}
           filtres={[
-            { cle: "role", nom: "Rôle", options: roles.map((r) => ({ valeur: r.id, nom: r.nom })) },
-            { cle: "domaine", nom: "Domaine", options: domaines.map((d) => ({ valeur: d.id, nom: d.nom })) },
-            { cle: "technologie", nom: "Technologie", options: technologies.map((t) => ({ valeur: t.id, nom: t.nom })) },
+            { cle: "role", nom: tr(l, "Rôle", "Role"), options: roles.map((r) => ({ valeur: r.id, nom: r.nom })) },
+            { cle: "domaine", nom: tr(l, "Domaine", "Domain"), options: domaines.map((d) => ({ valeur: d.id, nom: d.nom })) },
+            {
+              cle: "technologie",
+              nom: tr(l, "Technologie", "Technology"),
+              options: technologies.map((t) => ({ valeur: t.id, nom: t.nom })),
+            },
             {
               cle: "cas",
-              nom: "Cas d'usage",
+              nom: tr(l, "Cas d'usage", "Use case"),
               options: casUsage.filter((c) => c.id !== "tout-projet").map((c) => ({ valeur: c.id, nom: c.nom })),
             },
             // Le filtre de statut n'apparaît que s'il y a autre chose que des skills publiés.
             ...(statutsPresents.length > 1
-              ? [{ cle: "statut", nom: "Statut", options: statutsPresents.map((st) => ({ valeur: st.id, nom: st.nom })) }]
+              ? [{ cle: "statut", nom: tr(l, "Statut", "Status"), options: statutsPresents.map((st) => ({ valeur: st.id, nom: st.nom })) }]
               : []),
           ]}
         />
@@ -158,9 +195,13 @@ export default function PageSkills() {
       <section id="agents" aria-labelledby="titre-agents" className="mt-14 scroll-mt-24 border-t border-line pt-10">
         <TitreSection
           id="titre-agents"
-          titre="Brancher un agent sur la bibliothèque"
-          description="Un agent découvre les skills par leur description, charge celui qui répond à sa tâche, puis les ressources qu'il cite. Seuls les skills publiés lui sont servis."
-          action={{ href: "/skills/gouvernance#acces", nom: "Accès et droits" }}
+          titre={tr(l, "Brancher un agent sur la bibliothèque", "Connect an agent to the library")}
+          description={tr(
+            l,
+            "Un agent découvre les skills par leur description, charge celui qui répond à sa tâche, puis les ressources qu'il cite. Seuls les skills publiés lui sont servis.",
+            "An agent discovers skills by their description, loads the one that fits its task, then the resources it cites. Only published skills are served to it.",
+          )}
+          action={{ href: "/skills/gouvernance#acces", nom: tr(l, "Accès et droits", "Access and rights") }}
         />
         <div className="grid gap-3 md:grid-cols-2">
           {ACCES_AGENTS.map((a) => (

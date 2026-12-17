@@ -4,18 +4,15 @@ import { useState, type ReactNode } from "react";
 import { Check, Copy, Download, Printer } from "lucide-react";
 import { Markdown } from "@/components/Markdown";
 import { Bouton, OngletsSegmentes } from "@/components/ui";
+import { useLangue, useT } from "@/i18n/client";
+import { LOCALE } from "@/i18n/langues";
 import { remplirVariables, useMissions, variablesMission } from "@/lib/missions";
 import { telecharger, useEstClient } from "@/lib/stockage";
 
 type Onglet = "mode-emploi" | "template" | "exemple";
 
-const ONGLETS: { id: Onglet; nom: string }[] = [
-  { id: "template", nom: "Template vierge" },
-  { id: "exemple", nom: "Exemple rempli" },
-  { id: "mode-emploi", nom: "Mode d'emploi" },
-];
-
-export function BoutonCopier({ texte, libelle = "Copier" }: { texte: string; libelle?: string }) {
+export function BoutonCopier({ texte, libelle }: { texte: string; libelle?: string }) {
+  const t = useT();
   const [copie, setCopie] = useState(false);
   return (
     <Bouton
@@ -31,7 +28,7 @@ export function BoutonCopier({ texte, libelle = "Copier" }: { texte: string; lib
       }}
     >
       {copie ? <Check className="size-3.5 text-good-ink" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-      {copie ? "Copié" : libelle}
+      {copie ? t("Copié", "Copied") : (libelle ?? t("Copier", "Copy"))}
     </Bouton>
   );
 }
@@ -49,11 +46,25 @@ export function OngletsTemplate({
   /** Rendus serveur des trois sections. */
   rendus: Record<Onglet, ReactNode>;
 }) {
+  const t = useT();
+  const langue = useLangue();
+  const ONGLETS: { id: Onglet; nom: string }[] = [
+    { id: "template", nom: t("Template vierge", "Blank template") },
+    { id: "exemple", nom: t("Exemple rempli", "Filled-in example") },
+    { id: "mode-emploi", nom: t("Mode d'emploi", "Instructions") },
+  ];
   const [onglet, setOnglet] = useState<Onglet>("template");
   const estClient = useEstClient();
   const { active } = useMissions();
   const mission = estClient ? active : null;
-  const templateRempli = mission ? remplirVariables(templateBrut, variablesMission(mission)) : templateBrut;
+  // La date suit la langue de la page (« 17 décembre 2026 », « 17 December 2026 »).
+  const variables = mission
+    ? {
+        ...variablesMission(mission),
+        date: new Date().toLocaleDateString(LOCALE[langue], { day: "numeric", month: "long", year: "numeric" }),
+      }
+    : {};
+  const templateRempli = mission ? remplirVariables(templateBrut, variables) : templateBrut;
   const texteCourant = onglet === "exemple" ? exempleBrut : templateRempli;
 
   return (
@@ -63,12 +74,12 @@ export function OngletsTemplate({
           onglets={ONGLETS}
           valeur={onglet}
           onChange={setOnglet}
-          libelle="Sections du template"
+          libelle={t("Sections du template", "Template sections")}
           prefixeId="template"
         />
         {onglet !== "mode-emploi" && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <BoutonCopier texte={texteCourant} libelle="Copier le Markdown" />
+            <BoutonCopier texte={texteCourant} libelle={t("Copier le Markdown", "Copy the Markdown")} />
             <Bouton
               taille="sm"
               onClick={() =>
@@ -76,11 +87,11 @@ export function OngletsTemplate({
               }
             >
               <Download className="size-3.5" aria-hidden />
-              Télécharger
+              {t("Télécharger", "Download")}
             </Bouton>
             <Bouton taille="sm" onClick={() => window.print()}>
               <Printer className="size-3.5" aria-hidden />
-              Imprimer
+              {t("Imprimer", "Print")}
             </Bouton>
           </div>
         )}
@@ -88,7 +99,8 @@ export function OngletsTemplate({
 
       {onglet === "template" && mission && (
         <p className="hors-impression mb-3 text-[0.82rem] text-ink-2">
-          Pré-rempli avec la mission active : <strong className="font-semibold text-ink">{mission.client || mission.nom}</strong>.
+          {t("Pré-rempli avec la mission active : ", "Pre-filled with the active mission: ")}
+          <strong className="font-semibold text-ink">{mission.client || mission.nom}</strong>.
         </p>
       )}
 

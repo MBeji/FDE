@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
 import { Bot, Hand } from "lucide-react";
 import { Pastille } from "@/components/ui";
+import { T } from "@/i18n/Texte";
 import type { RoleSkill, StatutSkill } from "@/lib/content";
 
 /* Éléments d'affichage partagés par les pages de la bibliothèque de skills (sans état). */
@@ -60,7 +61,9 @@ export function DerouleWorkflow({ etapes, skillCourant }: { etapes: EtapeAffiche
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <Bot className="size-3.5 flex-none text-ink-3" aria-hidden />
               <Link href={`/skills/${e.skill.id}`} className="text-[0.95rem] font-semibold text-ink hover:text-accent">
-                <span className="sr-only">Étape {e.rang} : </span>
+                <span className="sr-only">
+                  <T fr={`Étape ${e.rang} : `} en={`Step ${e.rang}: `} />
+                </span>
                 {e.skill.titre}
               </Link>
               <PastilleRole role={e.skill.role} nom={e.skill.nomRole} />
@@ -70,7 +73,9 @@ export function DerouleWorkflow({ etapes, skillCourant }: { etapes: EtapeAffiche
               <p className="mt-3 flex gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-[0.84rem] leading-snug text-ink">
                 <Hand className="mt-0.5 size-3.5 flex-none text-warning-ink" aria-hidden />
                 <span>
-                  <span className="font-semibold">Contrôle humain. </span>
+                  <span className="font-semibold">
+                    <T fr="Contrôle humain. " en="Human checkpoint. " />
+                  </span>
                   {e.controle}
                 </span>
               </p>
