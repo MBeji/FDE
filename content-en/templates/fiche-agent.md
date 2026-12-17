@@ -195,7 +195,7 @@ The [Agent Designer](/outils/agent-designer) tool generates this sheet from a gu
 
 ## 6. Autonomy and supervision
 
-**Overall autonomy level**: L3, supervised autonomy, read-only.
+**Overall autonomy level**: L3, bounded autonomy, read-only.
 
 | Situation | Agent behaviour | Human role |
 | --- | --- | --- |
