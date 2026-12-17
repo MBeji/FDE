@@ -92,7 +92,7 @@ export const ROLES_BINOME: Record<RoleBinome, DefinitionRole> = {
 };
 
 /** Le principe du binôme, affiché en tête de page. */
-export const PRINCIPE_BINOME =
+export const PRINCIPE_BINOME: string =
   "Le binôme est la double compétence du FDE répartie sur deux personnes. Le Design et le Build portent ensemble le même résultat : un problème métier résolu, mesuré en production, et un client autonome. Ce n'est pas une sous-traitance : le Build n'exécute pas une commande du Design, et le Design ne vend pas ce que le Build n'a pas qualifié.";
 
 export const ENGAGEMENTS_COMMUNS: string[] = [
