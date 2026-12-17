@@ -1216,7 +1216,7 @@ Stick to the commitments actually made and do not invent facts about the company
           "Structural choices (reframing the request, three lanes, golden set before agents, shadow mode), results measured at +3 months, what worked, what the team would do differently.",
       },
     ],
-    prompt: `My engagement is ending and I want to capture what we learned. My end-of-mission notes are below. Write a lessons-learned piece for our team's knowledge base, aimed at colleagues who will be starting a comparable engagement in the {{secteur}} sector.
+    prompt: `My mission is ending and I want to capture what we learned. My end-of-mission notes are below. Write a lessons-learned piece for our team's knowledge base, aimed at colleagues who will be starting a comparable engagement in the {{secteur}} sector.
 
 Good lessons learned are useful to someone who was not there: they tell them what to repeat, what to avoid, and which signal to recognise the situation by. So they tell the story of the decisions and their reasons, mistakes included, rather than walking through the chronology or celebrating the result.
 
@@ -1260,7 +1260,7 @@ Embellish nothing and add no lesson the notes do not support. If a section lacks
           "3-FTE AgentOps team, 2 tier-2 experts half-time, 1 IT architect, 1 data engineer, 1 product owner, 1 security lead; for each, what they have already done without the FDE team.",
       },
     ],
-    prompt: `Our engagement at {{client}} ends on the following date: {{echeance}}. The exit criterion is not go-live but the client's self-sufficiency: their team must be able to operate, evaluate and evolve the {{systeme}} system without us. Its make-up and current level are described below. Help me build the transfer plan.
+    prompt: `Our mission at {{client}} ends on the following date: {{echeance}}. The exit criterion is not go-live but the client's self-sufficiency: their team must be able to operate, evaluate and evolve the {{systeme}} system without us. Its make-up and current level are described below. Help me build the transfer plan.
 
 1. List the activities the team will have to handle alone, in four families: operate (monitoring, incidents, shutdown and restart), evaluate (extend the test set, re-run it, interpret it), evolve (change instructions and tools, add a use case, change model), govern (agent registry, autonomy decisions, value tracking).
 2. For each activity: who handles it today, who will have to handle it, that person's current level as far as you can infer it, and the gap.
@@ -1354,7 +1354,7 @@ Finish with a three-sentence summary message for the sponsor, with no favourable
           "3-FTE AgentOps team in place; it re-runs the evaluations alone every week, but has not yet handled an incident without the FDE team; the third roll-out wave (Île-de-France and South) is under way.",
       },
     ],
-    prompt: `Our engagement at {{client}} ends on the following date: {{echeance}}. I need to confirm our withdrawal to {{interlocuteur}}, who is taking over responsibility for the system. I expect them to ask to keep us on longer. The request is understandable, but giving in for comfort would create exactly the dependency the mission was meant to avoid. I want to rehearse this conversation. The state of the transfer is described below.
+    prompt: `Our mission at {{client}} ends on the following date: {{echeance}}. I need to confirm our withdrawal to {{interlocuteur}}, who is taking over responsibility for the system. I expect them to ask to keep us on longer. The request is understandable, but giving in for comfort would create exactly the dependency the mission was meant to avoid. I want to rehearse this conversation. The state of the transfer is described below.
 
 How it works:
 
