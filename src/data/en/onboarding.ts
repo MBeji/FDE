@@ -9,7 +9,7 @@ import type * as FR from "../onboarding";
 /* ------------------------------------------------------------------ */
 
 export const CHECKLIST_ARRIVEE: typeof FR.CHECKLIST_ARRIVEE = [
-  { id: "arr-mentor", libelle: "Meet your mentor and book the weekly check-in slot for the 13 weeks" },
+  { id: "arr-mentor", libelle: "Meet your mentor and book the weekly update slot for the 13 weeks" },
   { id: "arr-direction", libelle: "Talk to the pool's leadership: expectations, current missions, journey calendar" },
   { id: "arr-acces", libelle: "Get access to the pool's workspaces and check that it works" },
   {

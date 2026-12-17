@@ -72,7 +72,7 @@ For each indicator kept: its definition, its source, its frequency, its baseline
 
 ### 7. Hand over the running of the reviews
 
-The handover happens rhythm by rhythm: the FDE prepares the first session, co-facilitates the next, then attends without intervening. At gate G7, the client has run at least one weekly check-in and one monthly review on its own; the first quarterly review is scheduled.
+The handover happens rhythm by rhythm: the FDE prepares the first session, co-facilitates the next, then attends without intervening. At gate G7, the client has run at least one weekly update and one monthly review on its own; the first quarterly review is scheduled.
 
 ## Example
 

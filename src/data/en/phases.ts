@@ -88,7 +88,7 @@ export const phases: typeof FR.phases = [
         id: "cadrer-6",
         titre: "Set up governance and rituals",
         description:
-          "Form the joint team, secure secondments on the client side, schedule the steering committee, the weekly check-in and the daily ritual. Request access to data, tools and the field now: it is the first cause of delay.",
+          "Form the joint team, secure secondments on the client side, schedule the steering committee, the weekly update and the daily ritual. Request access to data, tools and the field now: it is the first cause of delay.",
         resultat: "A signed mission charter and a shared mission plan.",
         templates: ["charte-de-mission", "plan-de-mission", "registre-raid", "questionnaire-decouverte"],
         guides: ["piloter-copil"],
@@ -843,7 +843,7 @@ export const phases: typeof FR.phases = [
       confiance:
         "Threat model, guardrails, access rights approved by security, qualification approved by legal.",
       adoption:
-        "Design the supervision workstation with its future users.",
+        "Design the supervision console with its future users.",
     },
     roles: [
       { role: "Engineering FDE", contribution: "Designs agents, tools and architecture." },

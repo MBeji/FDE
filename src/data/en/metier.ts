@@ -46,7 +46,7 @@ export const RESPONSABILITES: typeof FR.RESPONSABILITES = [
     titre: "Real adoption",
     resultat:
       "The people whose work changes use the system every day and have contributed to its design.",
-    preuve: "Usage metrics tracked every week. At Voxalis: 16 advisors out of 18 use the supervision workstation every day by W29.",
+    preuve: "Usage metrics tracked every week. At Voxalis: 16 advisors out of 18 use the supervision console every day by W29.",
   },
   {
     titre: "A self-sufficient client",

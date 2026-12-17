@@ -14,7 +14,7 @@ For an FDE, this is what turns weeks of analysis into a decision. A mission that
 ## When to use it
 
 - At every decision gate: steering committee, investment committee, AI governance committee.
-- In the weekly check-in with the sponsor, in short form.
+- In the weekly update with the sponsor, in short form.
 - For any bad news: delay, incident, value hypothesis revised downwards.
 
 Do not apply it to workshops or technical reviews, where the detailed reasoning is the purpose of the session.
@@ -56,7 +56,7 @@ One-to-one conversations beforehand: Julien Faure, on the method used to break d
 
 ## Going further
 
-- Templates: [steering committee deck](/templates/support-copil), [weekly check-in](/templates/point-hebdo)
+- Templates: [steering committee deck](/templates/support-copil), [weekly update](/templates/point-hebdo)
 - Frameworks: [pyramid principle and SCQA](/frameworks/pyramide-scqa), [MECE](/frameworks/mece), [value register](/frameworks/registre-de-valeur)
 - Guides: [running a steering committee](/guides/piloter-copil), [talking to executives](/guides/dialoguer-avec-les-dirigeants)
 - Reference: Barbara Minto, “The Pyramid Principle”.

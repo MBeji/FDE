@@ -33,7 +33,7 @@ Keep these requests in the [mission preparation file](/templates/dossier-prepara
 | D2 | The field, half a day on a site; CIO and head of data | First observations; status of access |
 | D3 | The team alone, then the sponsor (20 min) | Reframed problem, initial hypothesis, [hypothesis tree](/templates/arbre-hypotheses) |
 | D4 | Finance, CISO, DPO | Baseline indicators and their source; security and compliance constraints |
-| D5 | HR director; first weekly check-in | [Stakeholder map](/templates/carte-parties-prenantes) v1; [RAID log](/templates/registre-raid) opened |
+| D5 | HR director; first weekly update | [Stakeholder map](/templates/carte-parties-prenantes) v1; [RAID log](/templates/registre-raid) opened |
 | D6 | Frontline managers, two or three operational staff | Hypothesis tested against the first data |
 | D7 | The team the client plans to second | [Mission plan](/templates/plan-de-mission); list of diagnosis interviews |
 | D8 | Sponsor and process owner, separately | Charter v1 with comments |

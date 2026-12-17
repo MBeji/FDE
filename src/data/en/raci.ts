@@ -639,7 +639,7 @@ export const ESCALADE: typeof FR.ESCALADE = [
   },
   {
     niveau: "3. In front of the client",
-    delai: "At the next weekly check-in, or at the steering committee",
+    delai: "At the next weekly update, or at the steering committee",
     qui: "Sponsor or process owner",
     comment: "When the decision changes the scope, the value, the timeline or the accepted risk. The pair presents joint options and a single recommendation.",
   },

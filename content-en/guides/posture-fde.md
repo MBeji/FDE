@@ -90,5 +90,5 @@ In two directions. Towards the sponsor: what the site is living through, as fact
 - [ ] I have shown something real in the last two weeks.
 - [ ] The sponsor heard the latest bad news from me, before any committee.
 - [ ] I have a named counterpart on the client side, and they can redo what I did this week.
-- [ ] My decisions and lessons of the week are written down and shared ([weekly check-in](/templates/point-hebdo)).
+- [ ] My decisions and lessons of the week are written down and shared ([weekly update](/templates/point-hebdo)).
 - [ ] I can answer the question “what stops if we leave on Friday?”.

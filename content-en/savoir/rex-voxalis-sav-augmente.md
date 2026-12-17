@@ -41,7 +41,7 @@ No inappropriate action in production. Inference cost during the pilot: €0.38 
 - **Reframing at the framing stage.** The MTTR breakdown disqualified the chatbot in one slide.
 - **Evaluations before agents.** The thresholds (qualification ≥ 95%, zero inappropriate actions on the adversarial set) settled the design debates.
 - **Autonomy per tool.** Diagnostic Agent read-only, Resolution at L3 on the low-risk catalogue only, Communication at L2 for any commercial gesture. The CISO signed off because the scope was bounded.
-- **The commitment on jobs**, made with the HR director before the pilot: 16 of 18 advisors were using the supervision workstation every day in W29.
+- **The commitment on jobs**, made with the HR director before the pilot: 16 of 18 advisors were using the supervision console every day in W29.
 - **The mixed team**, which made the transfer credible from the start.
 
 ## What we would do differently

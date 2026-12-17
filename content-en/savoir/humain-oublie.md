@@ -38,7 +38,7 @@ The value in the business case assumes usage; without usage, it does not exist. 
 - Involve the people whose work changes from the diagnosis onwards. At Voxalis: three days of observation on the Nantes site, two seconded tier-2 experts, a change management expert in the team.
 - Define the new role before building: the advisor becomes a “case supervisor” ([human-agent matrix](/templates/matrice-humain-agent)).
 - Make an explicit commitment on jobs. Voxalis: no job cuts, gains captured by not replacing leavers and by reducing outsourcing.
-- Measure usage from the pilot onwards: in W29, 16 of 18 advisors used the supervision workstation every day. A lower figure would have blocked the rollout.
+- Measure usage from the pilot onwards: in W29, 16 of 18 advisors used the supervision console every day. A lower figure would have blocked the rollout.
 - Equip the effort with [ADKAR](/frameworks/adkar) and the [change management plan](/templates/plan-conduite-changement).
 
 See also: [10-20-70 rule](/frameworks/regle-10-20-70), [handling resistance](/guides/gerer-resistances), [business-FDE pair](/savoir/binome-metier-fde).
