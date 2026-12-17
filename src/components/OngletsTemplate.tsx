@@ -60,7 +60,7 @@ export function OngletsTemplate({
   // La date suit la langue de la page (« 17 décembre 2026 », « 17 December 2026 »).
   const variables = mission
     ? {
-        ...variablesMission(mission),
+        ...variablesMission(mission, langue),
         date: new Date().toLocaleDateString(LOCALE[langue], { day: "numeric", month: "long", year: "numeric" }),
       }
     : {};

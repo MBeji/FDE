@@ -153,7 +153,7 @@ export function CopilotDrawer() {
     fil.current?.scrollTo({ top: fil.current.scrollHeight });
   }, [messages]);
 
-  const mission = estClient && active && avecMission ? contexteMission(active) : null;
+  const mission = estClient && active && avecMission ? contexteMission(active, langue) : null;
 
   async function repondreHorsLigne(question: string) {
     const index = await chargerIndex(langue);
