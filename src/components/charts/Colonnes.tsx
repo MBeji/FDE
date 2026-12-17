@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/i18n/client";
+
 /**
  * Colonnes groupées sur un axe unique. Deux séries au plus, légende toujours présente,
  * valeurs exactes dans le tableau qui accompagne le graphique.
@@ -31,6 +35,7 @@ export function Colonnes({
   format: (n: number) => string;
   titre: string;
 }) {
+  const t = useT();
   const L = 520;
   const H = 260;
   const M = { g: 58, d: 10, h: 12, b: 30 };
@@ -44,11 +49,11 @@ export function Colonnes({
   return (
     <figure>
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={titre} className="w-full">
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={M.g} y1={y(t)} x2={L - M.d} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} strokeWidth={1} />
-            <text x={M.g - 8} y={y(t) + 3.5} fontSize={10.5} fill="var(--ink-3)" textAnchor="end">
-              {format(t)}
+        {ticks.map((g) => (
+          <g key={g}>
+            <line x1={M.g} y1={y(g)} x2={L - M.d} y2={y(g)} stroke={g === 0 ? "var(--axis)" : "var(--grid)"} strokeWidth={1} />
+            <text x={M.g - 8} y={y(g) + 3.5} fontSize={10.5} fill="var(--ink-3)" textAnchor="end">
+              {format(g)}
             </text>
           </g>
         ))}
@@ -68,7 +73,7 @@ export function Colonnes({
                     d={`M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + largeur - r} Q${x + largeur},${y(v)} ${x + largeur},${y(v) + r} V${y(0)} Z`}
                     fill={s.couleur}
                   >
-                    <title>{`${s.nom}, ${c} : ${format(s.valeurs[i] ?? 0)}`}</title>
+                    <title>{`${s.nom}, ${c}${t(" :", ":")} ${format(s.valeurs[i] ?? 0)}`}</title>
                   </path>
                 );
               })}

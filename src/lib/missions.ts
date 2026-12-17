@@ -5,6 +5,7 @@ import {
   type EntreeJournal,
   type Mission,
 } from "@/lib/missions-modele";
+import { tr, type Langue } from "@/i18n/langues";
 import { creerStock, nouvelId, useStock } from "@/lib/stockage";
 
 /**
@@ -97,11 +98,11 @@ export function ajouterEntree(missionId: string, entree: Omit<EntreeJournal, "id
 }
 
 /** Importe une mission exportée en JSON. Renvoie un message d'erreur, ou null si tout va bien. */
-export function importerMission(json: string): string | null {
+export function importerMission(json: string, langue: Langue = "fr"): string | null {
   try {
     const m = JSON.parse(json) as Partial<Mission>;
     if (!m || typeof m !== "object" || m.version !== 1 || !m.nom || !Array.isArray(m.phases)) {
-      return "Ce fichier n'est pas une mission exportée depuis le portail.";
+      return tr(langue, "Ce fichier n'est pas une mission exportée depuis le portail.", "This file is not a mission exported from the portal.");
     }
     const mission: Mission = {
       ...(m as Mission),
@@ -118,7 +119,7 @@ export function importerMission(json: string): string | null {
     stockMissions.set((e) => ({ missions: [mission, ...e.missions], active: mission.id }));
     return null;
   } catch {
-    return "Fichier illisible : le JSON est invalide.";
+    return tr(langue, "Fichier illisible : le JSON est invalide.", "Unreadable file: the JSON is invalid.");
   }
 }
 

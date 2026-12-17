@@ -1,3 +1,4 @@
+import type { Langue } from "@/i18n/langues";
 import { creerStock, nouvelId } from "@/lib/stockage";
 
 /** Modèle de l'atelier de priorisation (voir /frameworks/matrice-valeur-faisabilite). */
@@ -113,4 +114,51 @@ export function quadrant(valeur: number, faisabilite: number): Quadrant {
   if (faisabilite >= 3.75) return "gain-rapide";
   if (faisabilite >= 2.5) return "coeur";
   return "incuber";
+}
+
+/** Libellés de l'atelier en anglais : mêmes identifiants, mêmes ordres. */
+const CRITERES_VALEUR_EN: typeof CRITERES_VALEUR = [
+  { id: "financier", nom: "Financial impact", aide: "Savings captured, revenue, margin." },
+  { id: "strategique", nom: "Strategic impact", aide: "Contribution to the ambition, differentiation." },
+  { id: "portee", nom: "Reach", aide: "Volume, recurrence, populations affected." },
+] as unknown as typeof CRITERES_VALEUR;
+
+const CRITERES_FAISABILITE_EN: typeof CRITERES_FAISABILITE = [
+  { id: "donnees", nom: "Data", aide: "Availability, quality, access." },
+  { id: "technique", nom: "Technical complexity", aide: "5 = simple, 1 = very complex." },
+  { id: "integration", nom: "IT integration", aide: "APIs and tools that can be exposed." },
+  { id: "risque", nom: "Risk and compliance", aide: "5 = low risk, 1 = high risk." },
+  { id: "adoption", nom: "Adoption", aide: "Acceptability, change effort." },
+] as unknown as typeof CRITERES_FAISABILITE;
+
+const DECISIONS_EN: typeof DECISIONS = {
+  retenu: "Selected",
+  differe: "Deferred",
+  ecarte: "Dropped",
+};
+
+const QUADRANTS_EN: typeof QUADRANTS = {
+  "gain-rapide": {
+    nom: "Quick win",
+    conseil: "Launch in the first wave: it buys patience for the rest.",
+  },
+  coeur: {
+    nom: "Structural bet",
+    conseil: "The core of the portfolio: high value, feasibility to secure with a prototype.",
+  },
+  incuber: {
+    nom: "To incubate",
+    conseil: "Remove the feasibility blocker first (data, integration) before committing.",
+  },
+  ecarter: {
+    nom: "To drop",
+    conseil: "Insufficient value: write it down explicitly and move on.",
+  },
+};
+
+/** Libellés de l'atelier dans la langue voulue (critères, décisions, quadrants). */
+export function libellesPriorisation(langue: Langue) {
+  return langue === "en"
+    ? { CRITERES_VALEUR: CRITERES_VALEUR_EN, CRITERES_FAISABILITE: CRITERES_FAISABILITE_EN, DECISIONS: DECISIONS_EN, QUADRANTS: QUADRANTS_EN }
+    : { CRITERES_VALEUR, CRITERES_FAISABILITE, DECISIONS, QUADRANTS };
 }

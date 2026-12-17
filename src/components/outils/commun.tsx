@@ -5,6 +5,8 @@ import { useState } from "react";
 import { BookmarkPlus, Check, Download, RotateCcw } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { Bouton } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import { LOCALE, type Langue } from "@/i18n/langues";
 import { ajouterArtefact, artefactDuJour, useMissions, type OutilId } from "@/lib/missions";
 import { telecharger, useEstClient } from "@/lib/stockage";
 
@@ -24,6 +26,7 @@ export function ActionsResultat({
   donnees: unknown;
   onReinitialiser?: () => void;
 }) {
+  const t = useT();
   const estClient = useEstClient();
   const { active } = useMissions();
   const [enregistre, setEnregistre] = useState(false);
@@ -42,31 +45,31 @@ export function ActionsResultat({
         >
           {enregistre ? <Check className="size-3.5" aria-hidden /> : <BookmarkPlus className="size-3.5" aria-hidden />}
           {enregistre
-            ? "Enregistré dans la mission"
+            ? t("Enregistré dans la mission", "Saved to the mission")
             : artefactDuJour(active, outil, titre)
-              ? "Mettre à jour dans la mission"
-              : "Enregistrer dans la mission"}
+              ? t("Mettre à jour dans la mission", "Update in the mission")
+              : t("Enregistrer dans la mission", "Save to the mission")}
         </Bouton>
       ) : (
         <Link href="/missions" className="text-[0.8rem] font-medium text-accent hover:underline">
-          Créer une mission pour y enregistrer ce résultat
+          {t("Créer une mission pour y enregistrer ce résultat", "Create a mission to save this result in it")}
         </Link>
       )}
-      <BoutonCopier texte={markdown} libelle="Copier le Markdown" />
+      <BoutonCopier texte={markdown} libelle={t("Copier le Markdown", "Copy the Markdown")} />
       <Bouton taille="sm" onClick={() => telecharger(`${outil}.md`, markdown)}>
         <Download className="size-3.5" aria-hidden />
-        Télécharger
+        {t("Télécharger", "Download")}
       </Bouton>
       {onReinitialiser && (
         <Bouton
           variante="discret"
           taille="sm"
           onClick={() => {
-            if (window.confirm("Effacer la saisie en cours de cet atelier ?")) onReinitialiser();
+            if (window.confirm(t("Effacer la saisie en cours de cet atelier ?", "Clear the current input of this tool?"))) onReinitialiser();
           }}
         >
           <RotateCcw className="size-3.5" aria-hidden />
-          Réinitialiser
+          {t("Réinitialiser", "Reset")}
         </Bouton>
       )}
     </div>
@@ -105,12 +108,18 @@ export function Note5({
   );
 }
 
-export const fmt = (n: number, decimales = 0) =>
-  n.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+export const fmt = (n: number, decimales = 0, langue: Langue = "fr") =>
+  n.toLocaleString(LOCALE[langue], { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
-/** Montant compact en euros : 1,2 M€, 350 k€, 800 €. */
-export function euros(n: number): string {
+/** Montant compact en euros : 1,2 M€, 350 k€, 800 € (en anglais : €1.2M, €350k, €800). */
+export function euros(n: number, langue: Langue = "fr"): string {
   const abs = Math.abs(n);
+  if (langue === "en") {
+    const signe = n < 0 ? "-" : "";
+    if (abs >= 1_000_000) return `${signe}€${fmt(abs / 1_000_000, abs >= 10_000_000 ? 0 : 1, "en")}M`;
+    if (abs >= 1_000) return `${signe}€${fmt(abs / 1_000, 0, "en")}k`;
+    return `${signe}€${fmt(abs, 0, "en")}`;
+  }
   if (abs >= 1_000_000) return `${fmt(n / 1_000_000, abs >= 10_000_000 ? 0 : 1)} M€`;
   if (abs >= 1_000) return `${fmt(n / 1_000, 0)} k€`;
   return `${fmt(n, 0)} €`;
