@@ -2,18 +2,28 @@ import type { Metadata } from "next";
 import Link from "@/components/Lien";
 import { ArrowRight } from "lucide-react";
 import { EnTetePage, Pastille } from "@/components/ui";
-import { OUTILS, PHASES_RESUME } from "@/data/referentiels";
+import { referentiels } from "@/data/i18n/referentiels";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
 import { ICONES_OUTILS } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Ateliers" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tr(await langue(), "Ateliers", "Tools") };
+}
 
-export default function PageOutils() {
+export default async function PageOutils() {
+  const l = await langue();
+  const { OUTILS, PHASES_RESUME } = referentiels(l);
   return (
     <>
       <EnTetePage
-        surtitre="Ateliers"
-        titre="Des outils qui produisent un livrable"
-        chapo="Chaque atelier outille un moment précis de la mission et se termine par un résultat exportable en Markdown, enregistrable dans votre mission. Votre travail en cours est conservé sur ce poste."
+        surtitre={tr(l, "Ateliers", "Tools")}
+        titre={tr(l, "Des outils qui produisent un livrable", "Tools that produce a deliverable")}
+        chapo={tr(
+          l,
+          "Chaque atelier outille un moment précis de la mission et se termine par un résultat exportable en Markdown, enregistrable dans votre mission. Votre travail en cours est conservé sur ce poste.",
+          "Each tool supports a specific moment of the mission and ends with a result you can export as Markdown and save to your mission. Your work in progress is kept on this device.",
+        )}
       />
       <div className="grid gap-4 md:grid-cols-2">
         {OUTILS.map((o) => {

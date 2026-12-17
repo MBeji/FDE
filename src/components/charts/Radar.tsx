@@ -1,3 +1,8 @@
+"use client";
+
+import { useLangue } from "@/i18n/client";
+import { LOCALE, tr } from "@/i18n/langues";
+
 /**
  * Profil en radar pour une série unique de notes de 0 à 5.
  * Le radar montre la forme du profil ; la lecture précise passe par la liste chiffrée affichée à côté.
@@ -9,6 +14,7 @@ export function Radar({
   axes: { nom: string; court?: string; valeur: number }[];
   titre: string;
 }) {
+  const l = useLangue();
   const taille = 340;
   const centre = taille / 2;
   // Rayon réduit au profit de libellés d'axes plus grands, lisibles une fois le graphique mis à l'échelle.
@@ -45,7 +51,7 @@ export function Radar({
           return (
             <g key={a.nom}>
               <circle cx={x} cy={y} r={5} fill="var(--series-1)" stroke="var(--surface)" strokeWidth={2}>
-                <title>{`${a.nom} : ${a.valeur.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} sur 5`}</title>
+                <title>{tr(l, `${a.nom} : ${a.valeur.toLocaleString(LOCALE.fr, { maximumFractionDigits: 1 })} sur 5`, `${a.nom}: ${a.valeur.toLocaleString(LOCALE.en, { maximumFractionDigits: 1 })} out of 5`)}</title>
               </circle>
               <text x={lx} y={ly + 5} fontSize={16} fill="var(--ink-2)" textAnchor={ancre}>
                 {a.court ?? a.nom}
@@ -54,7 +60,7 @@ export function Radar({
           );
         })}
       </svg>
-      <figcaption className="text-center text-[0.72rem] text-ink-3">Un anneau par point : 1 à l&apos;intérieur, 5 à l&apos;extérieur</figcaption>
+      <figcaption className="text-center text-[0.72rem] text-ink-3">{tr(l, "Un anneau par point : 1 à l'intérieur, 5 à l'extérieur", "One ring per point: 1 at the centre, 5 at the edge")}</figcaption>
     </figure>
   );
 }

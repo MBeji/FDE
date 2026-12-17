@@ -6,13 +6,12 @@ import { ChevronDown, FlaskConical, Plus, Trash2 } from "lucide-react";
 import { Matrice } from "@/components/charts/Matrice";
 import { ActionsResultat, Note5, fmt } from "@/components/outils/commun";
 import { Bouton, CLASSES_SAISIE, Carte, Pastille, Vide } from "@/components/ui";
+import { useLangue, useT } from "@/i18n/client";
+import type { Langue } from "@/i18n/langues";
 import { cn } from "@/lib/cn";
 import {
-  CRITERES_FAISABILITE,
-  CRITERES_VALEUR,
-  DECISIONS,
   ETAT_PRIORISATION_INITIAL,
-  QUADRANTS,
+  libellesPriorisation,
   nouveauCas,
   quadrant,
   scores,
@@ -24,21 +23,33 @@ import {
 import { useStock } from "@/lib/stockage";
 
 /** Le portefeuille du cas fil rouge : notes globales reprises du guide. */
-const EXEMPLE: [string, number, number, Decision, string][] = [
-  ["Qualification et routage automatiques des tickets", 4.2, 4.5, "retenu", "Gain rapide"],
-  ["Diagnostic technique automatisé", 4.6, 3.6, "retenu", "Cœur du dispositif"],
-  ["Résolution autonome des 12 motifs récurrents", 4.8, 3.0, "retenu", "Pari structurant"],
-  ["Communication proactive vers le client", 3.6, 4.2, "retenu", "Gain rapide"],
-  ["Assistant de l'expert N2", 3.4, 4.4, "retenu", "Gain rapide"],
-  ["Détection prédictive des pannes", 4.4, 2.0, "differe", "Données insuffisantes"],
-  ["Voicebot de premier niveau", 3.0, 2.4, "ecarte", "Valeur et faisabilité trop faibles"],
-  ["Génération automatique d'avoirs", 2.8, 2.6, "ecarte", "Risque financier"],
-];
+const EXEMPLE: Record<Langue, [string, number, number, Decision, string][]> = {
+  fr: [
+    ["Qualification et routage automatiques des tickets", 4.2, 4.5, "retenu", "Gain rapide"],
+    ["Diagnostic technique automatisé", 4.6, 3.6, "retenu", "Cœur du dispositif"],
+    ["Résolution autonome des 12 motifs récurrents", 4.8, 3.0, "retenu", "Pari structurant"],
+    ["Communication proactive vers le client", 3.6, 4.2, "retenu", "Gain rapide"],
+    ["Assistant de l'expert N2", 3.4, 4.4, "retenu", "Gain rapide"],
+    ["Détection prédictive des pannes", 4.4, 2.0, "differe", "Données insuffisantes"],
+    ["Voicebot de premier niveau", 3.0, 2.4, "ecarte", "Valeur et faisabilité trop faibles"],
+    ["Génération automatique d'avoirs", 2.8, 2.6, "ecarte", "Risque financier"],
+  ],
+  en: [
+    ["Automatic ticket qualification and routing", 4.2, 4.5, "retenu", "Quick win"],
+    ["Automated technical diagnosis", 4.6, 3.6, "retenu", "Core of the system"],
+    ["Autonomous resolution of the 12 recurring issue types", 4.8, 3.0, "retenu", "Structural bet"],
+    ["Proactive customer communication", 3.6, 4.2, "retenu", "Quick win"],
+    ["Tier-2 expert assistant", 3.4, 4.4, "retenu", "Quick win"],
+    ["Predictive fault detection", 4.4, 2.0, "differe", "Insufficient data"],
+    ["First-line voicebot", 3.0, 2.4, "ecarte", "Value and feasibility too low"],
+    ["Automatic credit note generation", 2.8, 2.6, "ecarte", "Financial risk"],
+  ],
+};
 
-function exemple(): EtatPriorisation {
+function exemple(langue: Langue): EtatPriorisation {
   return {
     ...ETAT_PRIORISATION_INITIAL,
-    cas: EXEMPLE.map(([titre, v, f, decision, note]) => {
+    cas: EXEMPLE[langue].map(([titre, v, f, decision, note]) => {
       const c = nouveauCas(titre);
       for (const k of Object.keys(c.valeur) as (keyof CasPriorise["valeur"])[]) c.valeur[k] = v;
       for (const k of Object.keys(c.faisabilite) as (keyof CasPriorise["faisabilite"])[]) c.faisabilite[k] = f;
@@ -48,6 +59,10 @@ function exemple(): EtatPriorisation {
 }
 
 export function OutilPriorisation() {
+  const l = useLangue();
+  const t = useT();
+  const { CRITERES_FAISABILITE, CRITERES_VALEUR, DECISIONS, QUADRANTS } = libellesPriorisation(l);
+  const f1 = (n: number) => fmt(n, 1, l);
   const [etat, setEtat] = useStock(stockPriorisation);
   const [titre, setTitre] = useState("");
   const [ouvert, setOuvert] = useState<string | null>(null);
@@ -71,22 +86,28 @@ export function OutilPriorisation() {
 
   const retenus = classes.filter((x) => x.c.decision === "retenu");
   const markdown = [
-    "# Portefeuille priorisé de cas d'usage",
+    t("# Portefeuille priorisé de cas d'usage", "# Prioritised use case portfolio"),
     "",
-    `${classes.length} cas d'usage notés, ${retenus.length} retenus.`,
+    t(`${classes.length} cas d'usage notés, ${retenus.length} retenus.`, `${classes.length} use cases scored, ${retenus.length} selected.`),
     "",
-    "| N° | Cas d'usage | Valeur | Faisabilité | Quadrant | Décision | Motif |",
+    t("| N° | Cas d'usage | Valeur | Faisabilité | Quadrant | Décision | Motif |", "| No. | Use case | Value | Feasibility | Quadrant | Decision | Reason |"),
     "| --- | --- | --- | --- | --- | --- | --- |",
     ...classes.map(
       (x) =>
-        `| ${x.numero} | ${x.c.titre} | ${fmt(x.valeur, 1)} | ${fmt(x.faisabilite, 1)} | ${QUADRANTS[x.quadrant].nom} | ${x.c.decision ? DECISIONS[x.c.decision] : "À arbitrer"} | ${x.c.note || "—"} |`,
+        `| ${x.numero} | ${x.c.titre} | ${f1(x.valeur)} | ${f1(x.faisabilite)} | ${QUADRANTS[x.quadrant].nom} | ${x.c.decision ? DECISIONS[x.c.decision] : t("À arbitrer", "To decide")} | ${x.c.note || "—"} |`,
     ),
     "",
-    "## Pondération",
+    t("## Pondération", "## Weighting"),
     "",
-    `Valeur : ${CRITERES_VALEUR.map((k) => `${k.nom} ${etat.poidsValeur[k.id]} %`).join(", ")}.`,
+    t(
+      `Valeur : ${CRITERES_VALEUR.map((k) => `${k.nom} ${etat.poidsValeur[k.id]} %`).join(", ")}.`,
+      `Value: ${CRITERES_VALEUR.map((k) => `${k.nom} ${etat.poidsValeur[k.id]}%`).join(", ")}.`,
+    ),
     "",
-    `Faisabilité : ${CRITERES_FAISABILITE.map((k) => `${k.nom} ${etat.poidsFaisabilite[k.id]} %`).join(", ")}.`,
+    t(
+      `Faisabilité : ${CRITERES_FAISABILITE.map((k) => `${k.nom} ${etat.poidsFaisabilite[k.id]} %`).join(", ")}.`,
+      `Feasibility: ${CRITERES_FAISABILITE.map((k) => `${k.nom} ${etat.poidsFaisabilite[k.id]}%`).join(", ")}.`,
+    ),
     "",
   ].join("\n");
 
@@ -99,26 +120,29 @@ export function OutilPriorisation() {
             value={titre}
             onChange={(e) => setTitre(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && ajouter()}
-            placeholder="Intitulé d'un cas d'usage à noter"
-            aria-label="Intitulé d'un cas d'usage"
+            placeholder={t("Intitulé d'un cas d'usage à noter", "Title of a use case to score")}
+            aria-label={t("Intitulé d'un cas d'usage", "Title of a use case")}
           />
           <Bouton variante="primaire" onClick={ajouter} disabled={!titre.trim()}>
             <Plus className="size-4" aria-hidden />
-            Ajouter
+            {t("Ajouter", "Add")}
           </Bouton>
         </div>
         <Link href="/cas-usage" className="text-[0.82rem] font-medium text-accent hover:underline">
-          Piocher dans la bibliothèque
+          {t("Piocher dans la bibliothèque", "Pick from the library")}
         </Link>
-        <Bouton taille="sm" onClick={() => setEtat(exemple())}>
+        <Bouton taille="sm" onClick={() => setEtat(exemple(l))}>
           <FlaskConical className="size-3.5" aria-hidden />
-          Exemple Voxalis
+          {t("Exemple Voxalis", "Voxalis example")}
         </Bouton>
       </div>
 
       {!classes.length ? (
-        <Vide titre="Aucun cas d'usage à noter">
-          Ajoutez les cas issus de vos ateliers, ou piochez dans la bibliothèque par secteur. Notez-les en séance, avec le métier et l&apos;IT.
+        <Vide titre={t("Aucun cas d'usage à noter", "No use cases to score")}>
+          {t(
+            "Ajoutez les cas issus de vos ateliers, ou piochez dans la bibliothèque par secteur. Notez-les en séance, avec le métier et l'IT.",
+            "Add the cases from your workshops, or pick from the library by sector. Score them in session, with the business and IT.",
+          )}
         </Vide>
       ) : (
         <>
@@ -147,8 +171,11 @@ export function OutilPriorisation() {
               </div>
               {retenus.length > 6 && (
                 <p className="rounded-lg border border-warning/50 bg-warning-soft p-3 text-[0.84rem] leading-relaxed text-ink">
-                  <strong className="font-semibold">{retenus.length} cas retenus.</strong> Au-delà de six sur un domaine, le
-                  portefeuille s&apos;éparpille. Arbitrez plus sévèrement, ou séquencez en vagues.
+                  <strong className="font-semibold">{t(`${retenus.length} cas retenus.`, `${retenus.length} cases selected.`)}</strong>{" "}
+                  {t(
+                    "Au-delà de six sur un domaine, le portefeuille s'éparpille. Arbitrez plus sévèrement, ou séquencez en vagues.",
+                    "Beyond six in one domain, the portfolio gets scattered. Decide more strictly, or sequence in waves.",
+                  )}
                 </p>
               )}
               <Carte className="p-3.5">
@@ -158,15 +185,15 @@ export function OutilPriorisation() {
                   aria-expanded={poidsOuverts}
                   className="flex w-full items-center justify-between text-[0.86rem] font-medium text-ink"
                 >
-                  Pondération des critères
+                  {t("Pondération des critères", "Criteria weighting")}
                   <ChevronDown className={cn("size-4 text-ink-3 transition-transform", poidsOuverts && "rotate-180")} aria-hidden />
                 </button>
                 {poidsOuverts && (
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
                     {(
                       [
-                        ["Valeur", CRITERES_VALEUR, "poidsValeur"],
-                        ["Faisabilité", CRITERES_FAISABILITE, "poidsFaisabilite"],
+                        [t("Valeur", "Value"), CRITERES_VALEUR, "poidsValeur"],
+                        [t("Faisabilité", "Feasibility"), CRITERES_FAISABILITE, "poidsFaisabilite"],
                       ] as const
                     ).map(([nom, criteres, cle]) => (
                       <div key={cle}>
@@ -190,7 +217,7 @@ export function OutilPriorisation() {
                       </div>
                     ))}
                     <p className="text-[0.74rem] text-ink-3 sm:col-span-2">
-                      Les poids sont relatifs : ils n&apos;ont pas besoin de totaliser 100.
+                      {t("Les poids sont relatifs : ils n'ont pas besoin de totaliser 100.", "Weights are relative: they do not need to add up to 100.")}
                     </p>
                   </div>
                 )}
@@ -208,24 +235,25 @@ export function OutilPriorisation() {
                     <button type="button" onClick={() => setOuvert(deplie ? null : x.c.id)} aria-expanded={deplie} className="min-w-[12rem] flex-1 text-left">
                       <span className="block text-[0.92rem] font-medium text-ink">{x.c.titre}</span>
                       <span className="text-[0.76rem] text-ink-3">
-                        Valeur {fmt(x.valeur, 1)} · Faisabilité {fmt(x.faisabilite, 1)} · {deplie ? "replier" : "noter les critères"}
+                        {t("Valeur", "Value")} {f1(x.valeur)} · {t("Faisabilité", "Feasibility")} {f1(x.faisabilite)} ·{" "}
+                        {deplie ? t("replier", "collapse") : t("noter les critères", "score the criteria")}
                       </span>
                     </button>
                     <Pastille>{QUADRANTS[x.quadrant].nom}</Pastille>
                     <select
                       value={x.c.decision}
-                      aria-label={`Décision pour ${x.c.titre}`}
+                      aria-label={t(`Décision pour ${x.c.titre}`, `Decision for ${x.c.titre}`)}
                       onChange={(e) => maj(x.c.id, (c) => ({ ...c, decision: e.target.value as Decision }))}
                       className="h-8 rounded-lg border border-line bg-surface px-2 text-[0.8rem] outline-none focus:border-accent"
                     >
-                      <option value="">À arbitrer</option>
+                      <option value="">{t("À arbitrer", "To decide")}</option>
                       {Object.entries(DECISIONS).map(([id, nom]) => (
                         <option key={id} value={id}>
                           {nom}
                         </option>
                       ))}
                     </select>
-                    <Bouton variante="discret" taille="sm" aria-label={`Supprimer ${x.c.titre}`} onClick={() => setEtat((e) => ({ ...e, cas: e.cas.filter((c) => c.id !== x.c.id) }))}>
+                    <Bouton variante="discret" taille="sm" aria-label={t(`Supprimer ${x.c.titre}`, `Delete ${x.c.titre}`)} onClick={() => setEtat((e) => ({ ...e, cas: e.cas.filter((c) => c.id !== x.c.id) }))}>
                       <Trash2 className="size-3.5" aria-hidden />
                     </Bouton>
                   </div>
@@ -233,8 +261,8 @@ export function OutilPriorisation() {
                     <div className="grid gap-x-10 gap-y-4 border-t border-line bg-bg px-4 py-4 md:grid-cols-2">
                       {(
                         [
-                          ["Valeur", CRITERES_VALEUR, "valeur"],
-                          ["Faisabilité", CRITERES_FAISABILITE, "faisabilite"],
+                          [t("Valeur", "Value"), CRITERES_VALEUR, "valeur"],
+                          [t("Faisabilité", "Feasibility"), CRITERES_FAISABILITE, "faisabilite"],
                         ] as const
                       ).map(([nom, criteres, cle]) => (
                         <div key={cle}>
@@ -247,7 +275,7 @@ export function OutilPriorisation() {
                                   <span className="block text-[0.72rem] text-ink-3">{k.aide}</span>
                                 </span>
                                 <Note5
-                                  libelle={`${k.nom} pour ${x.c.titre}`}
+                                  libelle={t(`${k.nom} pour ${x.c.titre}`, `${k.nom} for ${x.c.titre}`)}
                                   valeur={Math.round((x.c[cle] as Record<string, number>)[k.id])}
                                   onChange={(n) => maj(x.c.id, (c) => ({ ...c, [cle]: { ...c[cle], [k.id]: n } }))}
                                 />
@@ -257,11 +285,11 @@ export function OutilPriorisation() {
                         </div>
                       ))}
                       <label className="flex flex-col gap-1.5 md:col-span-2">
-                        <span className="text-[0.8rem] font-medium text-ink">Motif de la décision</span>
+                        <span className="text-[0.8rem] font-medium text-ink">{t("Motif de la décision", "Reason for the decision")}</span>
                         <input
                           className={CLASSES_SAISIE}
                           value={x.c.note}
-                          placeholder="À écrire aussi pour les cas écartés ou différés"
+                          placeholder={t("À écrire aussi pour les cas écartés ou différés", "Also write it for dropped or deferred cases")}
                           onChange={(e) => maj(x.c.id, (c) => ({ ...c, note: e.target.value }))}
                         />
                       </label>
@@ -274,8 +302,8 @@ export function OutilPriorisation() {
 
           <ActionsResultat
             outil="priorisation"
-            titre="Portefeuille priorisé de cas d'usage"
-            resume={`${classes.length} cas notés, ${retenus.length} retenus`}
+            titre={t("Portefeuille priorisé de cas d'usage", "Prioritised use case portfolio")}
+            resume={t(`${classes.length} cas notés, ${retenus.length} retenus`, `${classes.length} cases scored, ${retenus.length} selected`)}
             markdown={markdown}
             donnees={etat}
             onReinitialiser={() => setEtat(ETAT_PRIORISATION_INITIAL)}

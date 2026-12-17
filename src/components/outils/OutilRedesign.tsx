@@ -3,10 +3,21 @@
 import { ArrowDown, ArrowUp, FlaskConical, Plus, Trash2 } from "lucide-react";
 import { ActionsResultat, fmt } from "@/components/outils/commun";
 import { Bouton, CLASSES_SAISIE, Carte, Champ, Vide } from "@/components/ui";
+import { useLangue, useT } from "@/i18n/client";
+import { tr, type Langue } from "@/i18n/langues";
 import { cn } from "@/lib/cn";
 import { creerStock, nouvelId, useStock } from "@/lib/stockage";
 
 type Sort = "conserver" | "augmenter" | "agent" | "automatiser" | "eliminer";
+
+/** Libellés anglais des décisions sur chaque étape. */
+const NOMS_SORTS_EN: Record<Sort, string> = {
+  conserver: "Keep human",
+  augmenter: "Augment the human",
+  agent: "Delegate to an agent",
+  automatiser: "Automate by rule",
+  eliminer: "Eliminate",
+};
 
 /** Hypothèses de gain par défaut, à défendre devant le terrain : ordre de grandeur, pas promesse. */
 const SORTS: Record<Sort, { nom: string; gainTraitement: number; gainAttente: number; realise: string }> = {
@@ -48,26 +59,30 @@ const etape = (nom: string, acteur: string, traitement: number, attente: number,
 });
 
 /** Le traitement d'un incident PME chez Voxalis : 9 étapes, 4 passages de relais, 31 h de bout en bout. */
-const exempleVoxalis = (): Etat => ({
-  nom: "Traitement d'un incident technique PME",
-  volume: 260400,
-  eligibles: 65,
-  etapes: [
-    etape("Enregistrement et qualification du ticket", "Conseiller N1", 25, 0, "agent", 4),
-    etape("Collecte d'informations dans six outils", "Conseiller N1", 150, 0, "agent", 3),
-    etape("Premier diagnostic", "Conseiller N1", 98, 0, "agent", 3),
-    etape("Transfert au niveau 2 et file d'attente", "Conseiller N1", 10, 763, "eliminer"),
-    etape("Reprise du dossier et diagnostic approfondi", "Expert N2", 180, 0, "augmenter", 1),
-    etape("Demande d'informations au client", "Expert N2", 15, 335, "agent", 3),
-    etape("Remédiation", "Exploitation réseau", 160, 0, "agent", 3),
-    etape("Vérification du rétablissement", "Back-office", 75, 0, "automatiser"),
-    etape("Information du client et clôture", "Conseiller N1", 50, 0, "agent", 3),
-  ],
-});
+const exempleVoxalis = (l: Langue): Etat => {
+  const n1 = tr(l, "Conseiller N1", "Tier-1 advisor");
+  const n2 = tr(l, "Expert N2", "Tier-2 expert");
+  return {
+    nom: tr(l, "Traitement d'un incident technique PME", "Handling an SME technical incident"),
+    volume: 260400,
+    eligibles: 65,
+    etapes: [
+      etape(tr(l, "Enregistrement et qualification du ticket", "Ticket logging and qualification"), n1, 25, 0, "agent", 4),
+      etape(tr(l, "Collecte d'informations dans six outils", "Information gathering across six tools"), n1, 150, 0, "agent", 3),
+      etape(tr(l, "Premier diagnostic", "Initial diagnosis"), n1, 98, 0, "agent", 3),
+      etape(tr(l, "Transfert au niveau 2 et file d'attente", "Escalation to tier 2 and queue"), n1, 10, 763, "eliminer"),
+      etape(tr(l, "Reprise du dossier et diagnostic approfondi", "File pick-up and in-depth diagnosis"), n2, 180, 0, "augmenter", 1),
+      etape(tr(l, "Demande d'informations au client", "Request for information from the customer"), n2, 15, 335, "agent", 3),
+      etape(tr(l, "Remédiation", "Remediation"), tr(l, "Exploitation réseau", "Network operations"), 160, 0, "agent", 3),
+      etape(tr(l, "Vérification du rétablissement", "Restoration check"), tr(l, "Back-office", "Back office"), 75, 0, "automatiser"),
+      etape(tr(l, "Information du client et clôture", "Customer notification and closure"), n1, 50, 0, "agent", 3),
+    ],
+  };
+};
 
-function duree(minutes: number): string {
-  if (minutes < 90) return `${fmt(minutes)} min`;
-  return `${fmt(minutes / 60, 1)} h`;
+function duree(minutes: number, l: Langue = "fr"): string {
+  if (minutes < 90) return `${fmt(minutes, 0, l)} min`;
+  return `${fmt(minutes / 60, 1, l)} h`;
 }
 
 function relais(acteurs: string[]): number {
@@ -77,6 +92,11 @@ function relais(acteurs: string[]): number {
 }
 
 export function OutilRedesign() {
+  const l = useLangue();
+  const t = useT();
+  const d = (minutes: number) => duree(minutes, l);
+  const f = (n: number, dec = 0) => fmt(n, dec, l);
+  const nomSort = (x: Sort) => (l === "en" ? NOMS_SORTS_EN[x] : SORTS[x].nom);
   const [e, setE] = useStock(stock);
   const maj = (id: string, champs: Partial<Etape>) =>
     setE((s) => ({ ...s, etapes: s.etapes.map((x) => (x.id === id ? { ...x, ...champs } : x)) }));
@@ -107,50 +127,80 @@ export function OutilRedesign() {
   );
   const heuresLiberees = ((avant.traitement - apres.traitement) * part * e.volume) / 60;
 
-  const markdown = [
-    `# Redesign de processus — ${e.nom || "[processus]"}`,
-    "",
-    `Volume annuel : ${fmt(e.volume)} cas. Part des cas éligibles au flux cible : ${e.eligibles} %.`,
-    "",
-    "## Synthèse",
-    "",
-    "| | Existant | Cible (cas éligibles) | Moyenne pondérée |",
-    "| --- | --- | --- | --- |",
-    `| Délai de bout en bout | ${duree(delaiAvant)} | ${duree(delaiCible)} | ${duree(delaiMoyen)} |`,
-    `| Temps de traitement | ${duree(avant.traitement)} | ${duree(apres.traitement)} | |`,
-    `| Temps d'attente | ${duree(avant.attente)} | ${duree(apres.attente)} | |`,
-    `| Passages de relais | ${relaisAvant} | ${relaisApres} | |`,
-    "",
-    `Capacité libérée : environ ${fmt(heuresLiberees)} heures par an, soit ${fmt(heuresLiberees / 1600, 1)} équivalents temps plein. Une capacité libérée n'est une économie que si un mécanisme la capte.`,
-    "",
-    "## Étapes",
-    "",
-    "| N° | Étape | Acteur actuel | Traitement | Attente | Décision | Autonomie | Traitement cible | Attente cible |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...cible.map(
-      (x, i) =>
-        `| ${i + 1} | ${x.nom} | ${x.acteur} | ${duree(x.traitement)} | ${duree(x.attente)} | ${SORTS[x.sort].nom} | ${x.sort === "agent" ? `L${x.autonomie}` : "—"} | ${duree(x.tCible)} | ${duree(x.aCible)} |`,
-    ),
-    "",
-    "_Gains par défaut : augmenter −40 % de traitement et −20 % d'attente ; agent −85 % ; règle −95 % et −90 % ; éliminer −100 %. À valider sur des cas réels avec le terrain._",
-    "",
-  ].join("\n");
+  const markdown = t(
+    [
+      `# Redesign de processus — ${e.nom || "[processus]"}`,
+      "",
+      `Volume annuel : ${f(e.volume)} cas. Part des cas éligibles au flux cible : ${e.eligibles} %.`,
+      "",
+      "## Synthèse",
+      "",
+      "| | Existant | Cible (cas éligibles) | Moyenne pondérée |",
+      "| --- | --- | --- | --- |",
+      `| Délai de bout en bout | ${d(delaiAvant)} | ${d(delaiCible)} | ${d(delaiMoyen)} |`,
+      `| Temps de traitement | ${d(avant.traitement)} | ${d(apres.traitement)} | |`,
+      `| Temps d'attente | ${d(avant.attente)} | ${d(apres.attente)} | |`,
+      `| Passages de relais | ${relaisAvant} | ${relaisApres} | |`,
+      "",
+      `Capacité libérée : environ ${f(heuresLiberees)} heures par an, soit ${f(heuresLiberees / 1600, 1)} équivalents temps plein. Une capacité libérée n'est une économie que si un mécanisme la capte.`,
+      "",
+      "## Étapes",
+      "",
+      "| N° | Étape | Acteur actuel | Traitement | Attente | Décision | Autonomie | Traitement cible | Attente cible |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+      ...cible.map(
+        (x, i) =>
+          `| ${i + 1} | ${x.nom} | ${x.acteur} | ${d(x.traitement)} | ${d(x.attente)} | ${nomSort(x.sort)} | ${x.sort === "agent" ? `L${x.autonomie}` : "—"} | ${d(x.tCible)} | ${d(x.aCible)} |`,
+      ),
+      "",
+      "_Gains par défaut : augmenter −40 % de traitement et −20 % d'attente ; agent −85 % ; règle −95 % et −90 % ; éliminer −100 %. À valider sur des cas réels avec le terrain._",
+      "",
+    ],
+    [
+      `# Process redesign — ${e.nom || "[process]"}`,
+      "",
+      `Annual volume: ${f(e.volume)} cases. Share of cases eligible for the target flow: ${e.eligibles}%.`,
+      "",
+      "## Summary",
+      "",
+      "| | As-is | Target (eligible cases) | Weighted average |",
+      "| --- | --- | --- | --- |",
+      `| End-to-end lead time | ${d(delaiAvant)} | ${d(delaiCible)} | ${d(delaiMoyen)} |`,
+      `| Processing time | ${d(avant.traitement)} | ${d(apres.traitement)} | |`,
+      `| Waiting time | ${d(avant.attente)} | ${d(apres.attente)} | |`,
+      `| Handoffs | ${relaisAvant} | ${relaisApres} | |`,
+      "",
+      `Capacity freed: about ${f(heuresLiberees)} hours a year, or ${f(heuresLiberees / 1600, 1)} full-time equivalents. Freed capacity is only a saving if a mechanism captures it.`,
+      "",
+      "## Steps",
+      "",
+      "| No. | Step | Current actor | Processing | Waiting | Decision | Autonomy | Target processing | Target waiting |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+      ...cible.map(
+        (x, i) =>
+          `| ${i + 1} | ${x.nom} | ${x.acteur} | ${d(x.traitement)} | ${d(x.attente)} | ${nomSort(x.sort)} | ${x.sort === "agent" ? `L${x.autonomie}` : "—"} | ${d(x.tCible)} | ${d(x.aCible)} |`,
+      ),
+      "",
+      "_Default gains: augment −40% processing and −20% waiting; agent −85%; rule −95% and −90%; eliminate −100%. To be validated on real cases with frontline staff._",
+      "",
+    ],
+  ).join("\n");
 
   return (
     <div className="flex flex-col gap-5">
       <Carte className="grid gap-4 p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-        <Champ libelle="Processus">
-          <input className={CLASSES_SAISIE} value={e.nom} placeholder="Traitement d'un incident, d'un dossier, d'une commande…" onChange={(ev) => setE({ ...e, nom: ev.target.value })} />
+        <Champ libelle={t("Processus", "Process")}>
+          <input className={CLASSES_SAISIE} value={e.nom} placeholder={t("Traitement d'un incident, d'un dossier, d'une commande…", "Handling an incident, a file, an order…")} onChange={(ev) => setE({ ...e, nom: ev.target.value })} />
         </Champ>
-        <Champ libelle="Volume annuel (cas)">
+        <Champ libelle={t("Volume annuel (cas)", "Annual volume (cases)")}>
           <input type="number" min={0} className={cn(CLASSES_SAISIE, "tabular-nums")} value={e.volume || ""} placeholder="0" onChange={(ev) => setE({ ...e, volume: Math.max(0, Number(ev.target.value) || 0) })} />
         </Champ>
-        <Champ libelle="Cas éligibles au flux cible (%)">
+        <Champ libelle={t("Cas éligibles au flux cible (%)", "Cases eligible for the target flow (%)")}>
           <input type="number" min={0} max={100} className={cn(CLASSES_SAISIE, "tabular-nums")} value={e.eligibles} onChange={(ev) => setE({ ...e, eligibles: Math.min(100, Math.max(0, Number(ev.target.value) || 0)) })} />
         </Champ>
-        <Bouton taille="sm" className="h-9" onClick={() => setE(exempleVoxalis())}>
+        <Bouton taille="sm" className="h-9" onClick={() => setE(exempleVoxalis(l))}>
           <FlaskConical className="size-3.5" aria-hidden />
-          Exemple Voxalis
+          {t("Exemple Voxalis", "Voxalis example")}
         </Bouton>
       </Carte>
 
@@ -158,56 +208,66 @@ export function OutilRedesign() {
         <>
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { nom: "Délai moyen de bout en bout", avant: duree(delaiAvant), apres: duree(delaiMoyen) },
-              { nom: "Temps de traitement (cas éligibles)", avant: duree(avant.traitement), apres: duree(apres.traitement) },
-              { nom: "Passages de relais", avant: String(relaisAvant), apres: String(relaisApres) },
-              { nom: "Capacité libérée par an", avant: "", apres: e.volume ? `${fmt(heuresLiberees / 1600, 1)} ETP` : "—" },
-            ].map((t) => (
-              <Carte key={t.nom} className="px-4 py-3.5">
-                <dt className="text-[0.76rem] text-ink-3">{t.nom}</dt>
+              { nom: t("Délai moyen de bout en bout", "Average end-to-end lead time"), avant: d(delaiAvant), apres: d(delaiMoyen) },
+              { nom: t("Temps de traitement (cas éligibles)", "Processing time (eligible cases)"), avant: d(avant.traitement), apres: d(apres.traitement) },
+              { nom: t("Passages de relais", "Handoffs"), avant: String(relaisAvant), apres: String(relaisApres) },
+              { nom: t("Capacité libérée par an", "Capacity freed per year"), avant: "", apres: e.volume ? `${f(heuresLiberees / 1600, 1)} ${t("ETP", "FTE")}` : "—" },
+            ].map((k) => (
+              <Carte key={k.nom} className="px-4 py-3.5">
+                <dt className="text-[0.76rem] text-ink-3">{k.nom}</dt>
                 <dd className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-[1.45rem] leading-tight font-semibold tracking-tight text-ink">{t.apres}</span>
-                  {t.avant && <span className="text-[0.82rem] text-ink-3">contre {t.avant}</span>}
+                  <span className="text-[1.45rem] leading-tight font-semibold tracking-tight text-ink">{k.apres}</span>
+                  {k.avant && <span className="text-[0.82rem] text-ink-3">{t("contre", "vs")} {k.avant}</span>}
                 </dd>
               </Carte>
             ))}
           </dl>
 
           <Carte className="p-4 sm:p-5">
-            <h2 className="mb-3 text-[0.95rem] font-semibold text-ink">Où passe le temps, avant et après</h2>
+            <h2 className="mb-3 text-[0.95rem] font-semibold text-ink">{t("Où passe le temps, avant et après", "Where the time goes, before and after")}</h2>
             <div className="flex flex-col gap-3">
               {[
-                { nom: "Existant", t: avant.traitement, a: avant.attente },
-                { nom: "Cible", t: apres.traitement, a: apres.attente },
-              ].map((l) => (
-                <div key={l.nom} className="grid grid-cols-[4.5rem_minmax(0,1fr)_5rem] items-center gap-3">
-                  <span className="text-[0.82rem] font-medium text-ink">{l.nom}</span>
-                  <span className="flex h-6 gap-0.5" role="img" aria-label={`${l.nom} : ${duree(l.t)} de traitement, ${duree(l.a)} d'attente`}>
-                    <span className="rounded-[4px] bg-series-1" style={{ width: `${(l.t / (delaiAvant || 1)) * 100}%` }} title={`Traitement : ${duree(l.t)}`} />
-                    <span className="rounded-[4px] bg-series-2" style={{ width: `${(l.a / (delaiAvant || 1)) * 100}%` }} title={`Attente : ${duree(l.a)}`} />
+                { nom: t("Existant", "As-is"), tr: avant.traitement, a: avant.attente },
+                { nom: t("Cible", "Target"), tr: apres.traitement, a: apres.attente },
+              ].map((ligne) => (
+                <div key={ligne.nom} className="grid grid-cols-[4.5rem_minmax(0,1fr)_5rem] items-center gap-3">
+                  <span className="text-[0.82rem] font-medium text-ink">{ligne.nom}</span>
+                  <span
+                    className="flex h-6 gap-0.5"
+                    role="img"
+                    aria-label={t(
+                      `${ligne.nom} : ${d(ligne.tr)} de traitement, ${d(ligne.a)} d'attente`,
+                      `${ligne.nom}: ${d(ligne.tr)} processing, ${d(ligne.a)} waiting`,
+                    )}
+                  >
+                    <span className="rounded-[4px] bg-series-1" style={{ width: `${(ligne.tr / (delaiAvant || 1)) * 100}%` }} title={t(`Traitement : ${d(ligne.tr)}`, `Processing: ${d(ligne.tr)}`)} />
+                    <span className="rounded-[4px] bg-series-2" style={{ width: `${(ligne.a / (delaiAvant || 1)) * 100}%` }} title={t(`Attente : ${d(ligne.a)}`, `Waiting: ${d(ligne.a)}`)} />
                   </span>
-                  <span className="text-right text-[0.84rem] font-semibold text-ink tabular-nums">{duree(l.t + l.a)}</span>
+                  <span className="text-right text-[0.84rem] font-semibold text-ink tabular-nums">{d(ligne.tr + ligne.a)}</span>
                 </div>
               ))}
             </div>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem] text-ink-2">
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-[3px] bg-series-1" aria-hidden />
-                Traitement
+                {t("Traitement", "Processing")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-[3px] bg-series-2" aria-hidden />
-                Attente
+                {t("Attente", "Waiting")}
               </span>
-              <span className="text-ink-3">La valeur est presque toujours dans l&apos;attente, pas dans le traitement.</span>
+              <span className="text-ink-3">{t("La valeur est presque toujours dans l'attente, pas dans le traitement.", "The value almost always lies in the waiting, not in the processing.")}</span>
             </p>
           </Carte>
         </>
       )}
 
       {!e.etapes.length ? (
-        <Vide titre="Décrivez le processus existant">
-          Ajoutez ses étapes dans l&apos;ordre, avec le temps de traitement et le temps d&apos;attente mesurés. Décidez ensuite du sort de chacune.
+        <Vide titre={t("Décrivez le processus existant", "Describe the as-is process")}>
+          {t(
+            "Ajoutez ses étapes dans l'ordre, avec le temps de traitement et le temps d'attente mesurés. Décidez ensuite du sort de chacune.",
+            "Add its steps in order, with the measured processing and waiting times. Then decide what happens to each one.",
+          )}
         </Vide>
       ) : (
         <ol className="flex flex-col gap-2">
@@ -215,28 +275,28 @@ export function OutilRedesign() {
             <li key={x.id}>
               <Carte className="grid gap-x-3 gap-y-2.5 p-3.5 lg:grid-cols-[1.5rem_minmax(0,2fr)_minmax(0,1.1fr)_5.5rem_5.5rem_11.5rem_4.5rem_auto] lg:items-center">
                 <span className="titre-editorial text-[1.2rem] leading-none text-ink-3">{i + 1}</span>
-                <input aria-label="Nom de l'étape" className={CLASSES_SAISIE} value={x.nom} placeholder="Étape" onChange={(ev) => maj(x.id, { nom: ev.target.value })} />
-                <input aria-label="Acteur" className={CLASSES_SAISIE} value={x.acteur} placeholder="Acteur" onChange={(ev) => maj(x.id, { acteur: ev.target.value })} />
+                <input aria-label={t("Nom de l'étape", "Step name")} className={CLASSES_SAISIE} value={x.nom} placeholder={t("Étape", "Step")} onChange={(ev) => maj(x.id, { nom: ev.target.value })} />
+                <input aria-label={t("Acteur", "Actor")} className={CLASSES_SAISIE} value={x.acteur} placeholder={t("Acteur", "Actor")} onChange={(ev) => maj(x.id, { acteur: ev.target.value })} />
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-[0.66rem] text-ink-3">Traitement (min)</span>
+                  <span className="text-[0.66rem] text-ink-3">{t("Traitement (min)", "Processing (min)")}</span>
                   <input type="number" min={0} className={cn(CLASSES_SAISIE, "tabular-nums")} value={x.traitement || ""} placeholder="0" onChange={(ev) => maj(x.id, { traitement: Math.max(0, Number(ev.target.value) || 0) })} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-[0.66rem] text-ink-3">Attente (min)</span>
+                  <span className="text-[0.66rem] text-ink-3">{t("Attente (min)", "Waiting (min)")}</span>
                   <input type="number" min={0} className={cn(CLASSES_SAISIE, "tabular-nums")} value={x.attente || ""} placeholder="0" onChange={(ev) => maj(x.id, { attente: Math.max(0, Number(ev.target.value) || 0) })} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-[0.66rem] text-ink-3">Décision</span>
+                  <span className="text-[0.66rem] text-ink-3">{t("Décision", "Decision")}</span>
                   <select className={CLASSES_SAISIE} value={x.sort} onChange={(ev) => maj(x.id, { sort: ev.target.value as Sort })}>
-                    {(Object.entries(SORTS) as [Sort, (typeof SORTS)[Sort]][]).map(([id, s]) => (
+                    {(Object.keys(SORTS) as Sort[]).map((id) => (
                       <option key={id} value={id}>
-                        {s.nom}
+                        {nomSort(id)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className={cn("flex flex-col gap-0.5", x.sort !== "agent" && "invisible")}>
-                  <span className="text-[0.66rem] text-ink-3">Autonomie</span>
+                  <span className="text-[0.66rem] text-ink-3">{t("Autonomie", "Autonomy")}</span>
                   <select className={CLASSES_SAISIE} value={x.autonomie} onChange={(ev) => maj(x.id, { autonomie: Number(ev.target.value) })}>
                     {[1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>
@@ -246,19 +306,22 @@ export function OutilRedesign() {
                   </select>
                 </label>
                 <span className="flex items-center justify-end gap-0.5">
-                  <Bouton variante="discret" taille="sm" aria-label="Monter l'étape" disabled={i === 0} onClick={() => deplacer(i, -1)}>
+                  <Bouton variante="discret" taille="sm" aria-label={t("Monter l'étape", "Move step up")} disabled={i === 0} onClick={() => deplacer(i, -1)}>
                     <ArrowUp className="size-3.5" aria-hidden />
                   </Bouton>
-                  <Bouton variante="discret" taille="sm" aria-label="Descendre l'étape" disabled={i === cible.length - 1} onClick={() => deplacer(i, 1)}>
+                  <Bouton variante="discret" taille="sm" aria-label={t("Descendre l'étape", "Move step down")} disabled={i === cible.length - 1} onClick={() => deplacer(i, 1)}>
                     <ArrowDown className="size-3.5" aria-hidden />
                   </Bouton>
-                  <Bouton variante="discret" taille="sm" aria-label={`Supprimer l'étape ${x.nom}`} onClick={() => setE((s) => ({ ...s, etapes: s.etapes.filter((y) => y.id !== x.id) }))}>
+                  <Bouton variante="discret" taille="sm" aria-label={t(`Supprimer l'étape ${x.nom}`, `Delete step ${x.nom}`)} onClick={() => setE((s) => ({ ...s, etapes: s.etapes.filter((y) => y.id !== x.id) }))}>
                     <Trash2 className="size-3.5" aria-hidden />
                   </Bouton>
                 </span>
                 <p className="text-[0.76rem] text-ink-3 lg:col-span-7 lg:col-start-2">
-                  Cible : {duree(x.tCible)} de traitement, {duree(x.aCible)} d&apos;attente
-                  {x.sort === "eliminer" && " — étape supprimée du flux"}
+                  {t(
+                    `Cible : ${d(x.tCible)} de traitement, ${d(x.aCible)} d'attente`,
+                    `Target: ${d(x.tCible)} processing, ${d(x.aCible)} waiting`,
+                  )}
+                  {x.sort === "eliminer" && t(" — étape supprimée du flux", " — step removed from the flow")}
                 </p>
               </Carte>
             </li>
@@ -269,13 +332,16 @@ export function OutilRedesign() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Bouton variante="primaire" onClick={() => setE((s) => ({ ...s, etapes: [...s.etapes, etape("", s.etapes.at(-1)?.acteur ?? "", 0, 0, "conserver")] }))}>
           <Plus className="size-4" aria-hidden />
-          Ajouter une étape
+          {t("Ajouter une étape", "Add a step")}
         </Bouton>
         {e.etapes.length > 0 && (
           <ActionsResultat
             outil="redesign-processus"
-            titre={`Redesign — ${e.nom || "processus"}`}
-            resume={`Délai moyen ${duree(delaiAvant)} → ${duree(delaiMoyen)}, relais ${relaisAvant} → ${relaisApres}`}
+            titre={`Redesign — ${e.nom || t("processus", "process")}`}
+            resume={t(
+              `Délai moyen ${d(delaiAvant)} → ${d(delaiMoyen)}, relais ${relaisAvant} → ${relaisApres}`,
+              `Average lead time ${d(delaiAvant)} → ${d(delaiMoyen)}, handoffs ${relaisAvant} → ${relaisApres}`,
+            )}
             markdown={markdown}
             donnees={e}
             onReinitialiser={() => setE(INITIAL)}
@@ -284,9 +350,10 @@ export function OutilRedesign() {
       </div>
 
       <p className="max-w-3xl text-[0.82rem] leading-relaxed text-ink-3">
-        Cet atelier chiffre un ordre de grandeur à partir de l&apos;existant. Il ne remplace pas la reconstruction à base
-        zéro : avant de décider du sort de chaque étape, demandez-vous quelles étapes n&apos;existent que parce qu&apos;un humain
-        devait transmettre, vérifier ou attendre.
+        {t(
+          "Cet atelier chiffre un ordre de grandeur à partir de l'existant. Il ne remplace pas la reconstruction à base zéro : avant de décider du sort de chaque étape, demandez-vous quelles étapes n'existent que parce qu'un humain devait transmettre, vérifier ou attendre.",
+          "This tool estimates an order of magnitude from the as-is. It does not replace zero-based reinvention: before deciding what happens to each step, ask which steps exist only because a human had to pass on, check or wait.",
+        )}
       </p>
     </div>
   );

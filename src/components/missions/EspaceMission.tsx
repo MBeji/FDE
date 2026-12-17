@@ -20,12 +20,13 @@ import {
   OngletValeur,
 } from "@/components/missions/OngletsMission";
 import { Bouton, Carte, Jauge, Pastille, Vide, classesBouton, gererFlechesOnglets } from "@/components/ui";
-import { phases } from "@/data/phases";
+import { phasesDe } from "@/data/i18n/phases";
 import type { Phase, PhaseId } from "@/data/types";
+import { useLangue, useT } from "@/i18n/client";
+import { LOCALE } from "@/i18n/langues";
 import { cn } from "@/lib/cn";
 import {
-  FORMATS_MISSION,
-  STATUTS_LIVRABLE,
+  libellesMission,
   ajouterEntree,
   aujourdhui,
   avancementMission,
@@ -81,6 +82,8 @@ function BandePhases({
   selection: PhaseId;
   onSelection: (p: PhaseId) => void;
 }) {
+  const t = useT();
+  const { phases } = phasesDe(useLangue());
   const liste = useRef<HTMLOListElement>(null);
   // Sur mobile, la frise défile : on amène la phase sélectionnée au centre, sans faire défiler la page.
   useEffect(() => {
@@ -113,13 +116,13 @@ function BandePhases({
               <span className="flex items-center justify-between gap-1 text-[0.7rem] text-ink-3">
                 <span>Phase {p.numero}</span>
                 {a.franchi ? (
-                  <CircleCheck className="size-3.5 text-good-ink" aria-label="Jalon franchi" />
+                  <CircleCheck className="size-3.5 text-good-ink" aria-label={t("Jalon franchi", "Gate passed")} />
                 ) : courante ? (
-                  <span className="rounded bg-ink px-1 py-px text-[0.6rem] font-semibold text-bg">En cours</span>
+                  <span className="rounded bg-ink px-1 py-px text-[0.6rem] font-semibold text-bg">{t("En cours", "Current")}</span>
                 ) : null}
               </span>
               <span className="mt-0.5 text-[0.86rem] font-semibold text-ink">{p.nom}</span>
-              <Jauge valeur={dansMandat ? a.taux : 0} className="mt-2 h-1" libelle={`Avancement de la phase ${p.nom}`} />
+              <Jauge valeur={dansMandat ? a.taux : 0} className="mt-2 h-1" libelle={t(`Avancement de la phase ${p.nom}`, `Progress of the ${p.nom} phase`)} />
             </button>
           </li>
         );
@@ -137,6 +140,9 @@ function OngletParcours({
   phase: Phase;
   onSelection: (p: PhaseId) => void;
 }) {
+  const l = useLangue();
+  const t = useT();
+  const { STATUTS_LIVRABLE } = libellesMission(l);
   const a = avancementPhase(mission, phase);
   const etatJalon = useRef<HTMLSpanElement>(null);
   const indexMandat = mission.phases.indexOf(phase.id);
@@ -165,7 +171,7 @@ function OngletParcours({
       type: "decision",
       date: aujourdhui(),
       phase: phase.id,
-      titre: `Jalon ${phase.jalon.code} franchi — ${phase.jalon.nom}`,
+      titre: t(`Jalon ${phase.jalon.code} franchi — ${phase.jalon.nom}`, `Gate ${phase.jalon.code} passed — ${phase.jalon.nom}`),
       detail: "",
     });
     // On reste sur la phase close pour voir la confirmation ; le focus suit le message.
@@ -186,14 +192,14 @@ function OngletParcours({
         <Carte className="p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
             <h2 className="text-[1rem] font-semibold text-ink">
-              Activités
+              {t("Activités", "Activities")}
               <span className="ml-2 text-[0.8rem] font-normal text-ink-3">
                 {a.activites} / {phase.activites.length}
               </span>
             </h2>
             <Link href={`/methode/${phase.id}`} className="flex items-center gap-1.5 text-[0.8rem] font-medium text-accent hover:underline">
               <BookOpen className="size-3.5" aria-hidden />
-              Méthode de la phase
+              {t("Méthode de la phase", "Phase method")}
             </Link>
           </div>
           <ul>
@@ -212,34 +218,37 @@ function OngletParcours({
 
         <Carte className="p-4 sm:p-5">
           <h2 className="mb-2 px-2 text-[1rem] font-semibold text-ink">
-            Livrables
+            {t("Livrables", "Deliverables")}
             <span className="ml-2 text-[0.8rem] font-normal text-ink-3">
-              {a.livrables} / {phase.livrables.length} validés
+              {a.livrables} / {phase.livrables.length} {t("validés", "approved")}
             </span>
           </h2>
           <ul className="flex flex-col">
-            {phase.livrables.map((l) => {
-              const cle = cleLivrable(phase.id, l);
+            {phase.livrables.map((liv) => {
+              const cle = cleLivrable(phase.id, liv);
               const statut = mission.livrables[cle] ?? "a-faire";
               return (
                 <li key={cle} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2">
                   <FileText className="size-4 flex-none text-ink-3" aria-hidden />
                   <span className="min-w-[12rem] flex-1">
                     <span className="block text-[0.9rem] font-medium text-ink">
-                      {l.titre}
-                      {l.obligatoire && <span className="ml-1.5 text-[0.7rem] font-normal text-ink-3">exigé au jalon</span>}
+                      {liv.titre}
+                      {liv.obligatoire && <span className="ml-1.5 text-[0.7rem] font-normal text-ink-3">{t("exigé au jalon", "required at the gate")}</span>}
                     </span>
                   </span>
-                  {l.template && (
-                    <Link href={`/templates/${l.template}`} className="text-[0.78rem] font-medium text-accent hover:underline">
+                  {liv.template && (
+                    <Link href={`/templates/${liv.template}`} className="text-[0.78rem] font-medium text-accent hover:underline">
                       Template
                     </Link>
                   )}
                   <button
                     type="button"
                     onClick={() => avancerLivrable(cle)}
-                    title="Cliquer pour changer le statut"
-                    aria-label={`Statut de ${l.titre} : ${STATUTS_LIVRABLE[statut]}. Cliquer pour changer.`}
+                    title={t("Cliquer pour changer le statut", "Click to change the status")}
+                    aria-label={t(
+                      `Statut de ${liv.titre} : ${STATUTS_LIVRABLE[statut]}. Cliquer pour changer.`,
+                      `Status of ${liv.titre}: ${STATUTS_LIVRABLE[statut]}. Click to change.`,
+                    )}
                     className="rounded-md transition-opacity hover:opacity-80"
                   >
                     <Pastille ton={statut === "valide" ? "bon" : statut === "en-cours" ? "accent" : "neutre"} className="min-w-[4.6rem] justify-center">
@@ -258,12 +267,12 @@ function OngletParcours({
         <div className="border-b border-line bg-surface-2 px-5 py-4">
           <p className="flex items-center gap-2 text-[0.8rem] font-semibold text-ink-2">
             <Flag className="size-3.5" aria-hidden />
-            Jalon {phase.jalon.code} · {phase.jalon.nom}
+            {t("Jalon", "Gate")} {phase.jalon.code} · {phase.jalon.nom}
           </p>
-          <p className="titre-editorial mt-1.5 text-[1.05rem] leading-snug text-ink">« {phase.jalon.question} »</p>
+          <p className="titre-editorial mt-1.5 text-[1.05rem] leading-snug text-ink">{t(`« ${phase.jalon.question} »`, `“${phase.jalon.question}”`)}</p>
         </div>
         <div className="p-3 sm:p-4">
-          <p className="surtitre mb-1 px-2">Critères de passage</p>
+          <p className="surtitre mb-1 px-2">{t("Critères de passage", "Gate criteria")}</p>
           <ul>
             {phase.jalon.criteres.map((c, i) => {
               const cle = cleCritere(phase.id, i);
@@ -278,7 +287,7 @@ function OngletParcours({
           </ul>
           <p className="surtitre mt-4 mb-2 flex items-center gap-1.5 px-2">
             <OctagonX className="size-3.5 text-critical-ink" aria-hidden />
-            Signaux d&apos;arrêt à surveiller
+            {t("Signaux d'arrêt à surveiller", "Stop signals to watch")}
           </p>
           <ul className="flex flex-col gap-1.5 px-2">
             {phase.jalon.arret.map((s) => (
@@ -298,16 +307,16 @@ function OngletParcours({
                   className="flex items-center gap-1.5 text-[0.86rem] font-medium text-good-ink"
                 >
                   <CircleCheck className="size-4" aria-hidden />
-                  Jalon franchi
+                  {t("Jalon franchi", "Gate passed")}
                   {mission.jalons[phase.id]?.date &&
-                    ` le ${new Date(mission.jalons[phase.id]!.date!).toLocaleDateString("fr-FR")}`}
+                    ` ${t("le", "on")} ${new Date(mission.jalons[phase.id]!.date!).toLocaleDateString(LOCALE[l])}`}
                 </span>
                 <Bouton variante="discret" taille="sm" className="ml-auto" onClick={rouvrirJalon}>
-                  Rouvrir
+                  {t("Rouvrir", "Reopen")}
                 </Bouton>
                 {suivante && (
                   <Bouton variante="primaire" className="w-full" onClick={() => onSelection(suivante)}>
-                    Passer à la phase suivante
+                    {t("Passer à la phase suivante", "Move to the next phase")}
                     <ArrowRight className="size-4" aria-hidden />
                   </Bouton>
                 )}
@@ -315,12 +324,15 @@ function OngletParcours({
             ) : (
               <>
                 <Bouton variante="primaire" disabled={!a.pretPourJalon} onClick={franchirJalon} className="w-full">
-                  Franchir le jalon {phase.jalon.code}
+                  {t("Franchir le jalon", "Pass gate")} {phase.jalon.code}
                   <ArrowRight className="size-4" aria-hidden />
                 </Bouton>
                 {!a.pretPourJalon && (
                   <p className="mt-2 text-[0.78rem] leading-snug text-ink-3">
-                    Le jalon se franchit quand tous les critères sont réunis et les livrables exigés validés.
+                    {t(
+                      "Le jalon se franchit quand tous les critères sont réunis et les livrables exigés validés.",
+                      "The gate is passed when all criteria are met and the required deliverables approved.",
+                    )}
                   </p>
                 )}
               </>
@@ -333,6 +345,10 @@ function OngletParcours({
 }
 
 export function EspaceMission() {
+  const l = useLangue();
+  const t = useT();
+  const { phases } = phasesDe(l);
+  const { FORMATS_MISSION } = libellesMission(l);
   const estClient = useEstClient();
   const { active: mission } = useMissions();
   const [onglet, setOnglet] = useStock(stockOnglet);
@@ -342,10 +358,15 @@ export function EspaceMission() {
 
   if (!mission) {
     return (
-      <Vide titre="Aucune mission active">
-        <p>Créez une mission ou chargez la mission d&apos;exemple pour ouvrir l&apos;espace de travail.</p>
+      <Vide titre={t("Aucune mission active", "No active mission")}>
+        <p>
+          {t(
+            "Créez une mission ou chargez la mission d'exemple pour ouvrir l'espace de travail.",
+            "Create a mission or load the example mission to open the workspace.",
+          )}
+        </p>
         <Link href="/missions" className={`${classesBouton("primaire")} mt-4`}>
-          Aller à mes missions
+          {t("Aller à mes missions", "Go to my missions")}
         </Link>
       </Vide>
     );
@@ -358,11 +379,11 @@ export function EspaceMission() {
   const risquesOuverts = mission.journal.filter((e) => e.type === "risque" && !e.clos).length;
 
   const onglets: { id: Onglet; nom: string; compteur?: number }[] = [
-    { id: "parcours", nom: "Parcours" },
-    { id: "valeur", nom: "Valeur", compteur: mission.valeur.length },
-    { id: "journal", nom: "Journal", compteur: mission.journal.length },
-    { id: "travaux", nom: "Travaux", compteur: mission.artefacts.length },
-    { id: "exports", nom: "Exports" },
+    { id: "parcours", nom: t("Parcours", "Journey") },
+    { id: "valeur", nom: t("Valeur", "Value"), compteur: mission.valeur.length },
+    { id: "journal", nom: t("Journal", "Log"), compteur: mission.journal.length },
+    { id: "travaux", nom: t("Travaux", "Work"), compteur: mission.artefacts.length },
+    { id: "exports", nom: t("Exports", "Exports") },
   ];
 
   return (
@@ -371,7 +392,7 @@ export function EspaceMission() {
         <div className="flex flex-wrap items-center gap-1.5">
           <Pastille>{FORMATS_MISSION[mission.format].nom}</Pastille>
           <Link href="/missions" className="text-[0.78rem] font-medium text-accent hover:underline">
-            Changer de mission
+            {t("Changer de mission", "Switch mission")}
           </Link>
         </div>
         <h1 className="titre-editorial mt-2.5 text-[1.9rem] leading-tight text-balance text-ink sm:text-[2.2rem]">
@@ -379,7 +400,7 @@ export function EspaceMission() {
         </h1>
         <p className="mt-1 text-[0.95rem] text-ink-2">
           {mission.client}
-          {mission.sponsor && ` · Sponsor : ${mission.sponsor}`}
+          {mission.sponsor && t(` · Sponsor : ${mission.sponsor}`, ` · Sponsor: ${mission.sponsor}`)}
         </p>
         {mission.probleme && (
           <p className="mt-3 max-w-3xl border-l-2 border-line-strong pl-3 text-[0.9rem] leading-relaxed text-ink-2">
@@ -390,10 +411,10 @@ export function EspaceMission() {
 
       <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { nom: "Avancement", valeur: `${Math.round(global * 100)} %` },
-          { nom: "Jalons franchis", valeur: `${jalonsFranchis} / ${mission.phases.length}` },
-          { nom: "Indicateurs de valeur suivis", valeur: String(mission.valeur.length) },
-          { nom: "Risques ouverts", valeur: String(risquesOuverts) },
+          { nom: t("Avancement", "Progress"), valeur: t(`${Math.round(global * 100)} %`, `${Math.round(global * 100)}%`) },
+          { nom: t("Jalons franchis", "Gates passed"), valeur: `${jalonsFranchis} / ${mission.phases.length}` },
+          { nom: t("Indicateurs de valeur suivis", "Value indicators tracked"), valeur: String(mission.valeur.length) },
+          { nom: t("Risques ouverts", "Open risks"), valeur: String(risquesOuverts) },
         ].map((s) => (
           <Carte key={s.nom} className="px-4 py-3">
             <dt className="text-[0.76rem] text-ink-3">{s.nom}</dt>
@@ -405,7 +426,7 @@ export function EspaceMission() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line">
         <div
           role="tablist"
-          aria-label="Sections de la mission"
+          aria-label={t("Sections de la mission", "Mission sections")}
           onKeyDown={(e) => gererFlechesOnglets(e, onglets.map((o) => o.id), onglet, setOnglet)}
           className="defilement-fin fondu-droite flex min-w-0 gap-1 overflow-x-auto"
         >
@@ -432,10 +453,13 @@ export function EspaceMission() {
           ))}
         </div>
         <BoutonCopilote
-          brouillon="Compte tenu de l'état de ma mission, quelles sont mes trois priorités de la semaine et quels risques dois-je anticiper ? "
+          brouillon={t(
+            "Compte tenu de l'état de ma mission, quelles sont mes trois priorités de la semaine et quels risques dois-je anticiper ? ",
+            "Given the state of my mission, what are my three priorities this week and what risks should I anticipate? ",
+          )}
           className="mb-2"
         >
-          Faire le point avec le copilote
+          {t("Faire le point avec le copilote", "Review with the copilot")}
         </BoutonCopilote>
       </div>
 
@@ -456,7 +480,7 @@ export function EspaceMission() {
                   className="ml-auto"
                   onClick={() => majMission(mission.id, (m) => ({ ...m, phaseCourante: phase.id }))}
                 >
-                  Définir comme phase en cours
+                  {t("Définir comme phase en cours", "Set as current phase")}
                 </Bouton>
               )}
             </div>
