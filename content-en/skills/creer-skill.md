@@ -47,8 +47,8 @@ Do not create a skill for knowledge that is not executed: a lessons learned or a
 
 A pull request containing:
 
-1. `skills/<étape>/<nom>/SKILL.md`, compliant with the format.
-2. `skills/<étape>/<nom>/CHANGELOG.md`, with the version entry.
+1. `skills/<stage>/<name>/SKILL.md`, compliant with the format.
+2. `skills/<stage>/<name>/CHANGELOG.md`, with the version entry.
 3. The test case: inputs provided, deliverable obtained, gaps fixed.
 4. If needed: the change to `taxonomie.json` and to the affected workflows.
 
