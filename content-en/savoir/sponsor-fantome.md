@@ -1,6 +1,6 @@
 ---
 id: "sponsor-fantome"
-titre: "The phantom sponsor"
+titre: "The ghost sponsor"
 resume: "A sponsor who signed the charter but no longer makes decisions: absent from committees, unreachable when something has to be settled. The mission advances on the easy topics and stalls on everything that matters."
 secteur: ""
 ---

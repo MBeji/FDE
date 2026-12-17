@@ -83,7 +83,7 @@ Use these terms everywhere. They are also those of the English interface.
 | tranche verticale | vertical slice |
 | binôme FDE Design · FDE Build | FDE Design · FDE Build pair |
 | pool de FDE | FDE pool |
-| atelier (outil interactif du portail) | workshop |
+| atelier (outil interactif du portail, /outils) | tool (« workshop » désigne seulement un atelier avec des personnes) |
 | copilote | copilot |
 | savoir terrain ; retour d'expérience (REX) | field knowledge ; lessons learned |
 | charte | charter |
@@ -108,6 +108,24 @@ Use these terms everywhere. They are also those of the English interface.
 | recette ; astreinte ; coupe-circuit ; disjoncteur | staging ; on-call ; kill switch ; circuit breaker |
 | registre RAID | RAID log |
 | SI | information system (IT systems) |
+| recette (validation) | acceptance testing ; recette signée : signed-off acceptance |
+| fiche processus existant | as-is process sheet |
+| Marché Entreprises ; Directrice Relation Client Entreprises ; Responsable Data & IA ; responsable du plateau pilote | Business Market ; Director of Business Customer Relations ; Head of Data & AI ; pilot site manager |
+| PME ; NPS Entreprises ; taux de réouverture ; coût complet | SME ; Business NPS ; reopen rate ; fully loaded cost |
+| motifs récurrents ; catalogue de remédiation ; poste de supervision | recurring issue types ; remediation catalogue ; supervision console |
+| perte de synchronisation de l'accès | access line loss of sync |
+| hypothèse de réponse initiale ; critères d'arrêt | initial hypothesis ; stop criteria |
+| gain rapide ; cœur ; pari structurant | quick win ; core ; structural bet |
+| comité de gouvernance IA ; support de COPIL ; point hebdomadaire | AI governance committee ; steering committee deck ; weekly update |
+| supprimer, réingénierer, automatiser, agentifier | eliminate, re-engineer, automate, agentify |
+| fil numérique ; arbre de valeur ; BPMN augmenté ; RACI augmenté | digital thread ; value tree ; augmented BPMN ; augmented RACI |
+| J1, J-3 (jours) | D1, D-3 |
+| parade | countermeasure |
+| fiche réflexe ; situations délicates | playbook card ; tricky situations |
+
+Titres des fiches de savoir terrain, à reprendre tels quels quand on les cite : The ghost sponsor ; FDE dependency ;
+The forgotten human ; The misleading demo ; Declared value ; Technology first ; Agents everywhere ;
+POC purgatory ; Premature multi-agent ; A lighthouse first ; Automating the as-is.
 
 ## Section headings
 

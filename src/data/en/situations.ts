@@ -176,7 +176,7 @@ export const SITUATIONS: typeof FR.SITUATIONS = [
       {
         type: "section",
         href: "/savoir/sponsor-fantome",
-        titre: "Anti-pattern: the phantom sponsor",
+        titre: "Anti-pattern: the ghost sponsor",
         usage:
           "The signals to spot during preparation, before they cost you the mission.",
       },
@@ -294,7 +294,7 @@ export const SITUATIONS: typeof FR.SITUATIONS = [
         detail:
           "Steps, actors, tools, handoffs, volumes and times. Break the key metric down into its components before drawing conclusions.",
         href: "/templates/fiche-processus-existant",
-        lien: "Current process sheet",
+        lien: "As-is process sheet",
       },
       {
         titre: "Let the traces speak, then sort the value",
@@ -900,7 +900,7 @@ export const SITUATIONS: typeof FR.SITUATIONS = [
       {
         type: "section",
         href: "/savoir/sponsor-fantome",
-        titre: "Anti-pattern: the phantom sponsor",
+        titre: "Anti-pattern: the ghost sponsor",
         usage: "The sponsor no longer shows up and no longer decides.",
       },
       {

@@ -66,7 +66,7 @@ export const NAVIGATION: { titre: string; titreEn: string; liens: LienNav[] }[] 
       { href: "/methode", nom: "Parcours AI-Native", nomEn: "AI-Native Journey", icone: Route },
       { href: "/guides/socle-transformation-metier", nom: "Socle métier & processus", nomEn: "Business & process foundation", icone: Network },
       { href: "/guides/cas-fil-rouge", nom: "Cas fil rouge", nomEn: "Running case", icone: BookMarked },
-      { href: "/outils", nom: "Ateliers", nomEn: "Workshops", icone: Wrench },
+      { href: "/outils", nom: "Ateliers", nomEn: "Tools", icone: Wrench },
     ],
   },
   {
