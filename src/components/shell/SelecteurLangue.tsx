@@ -13,6 +13,7 @@ export function SelecteurLangue() {
     <Link
       href={cheminLocal(autre, chemin)}
       hrefLang={autre}
+      prefetch={false}
       lang={autre}
       className="rounded-lg px-2 py-1.5 text-[0.78rem] font-semibold tracking-wide text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
       title={autre === "en" ? "Read this page in English" : "Lire cette page en français"}
