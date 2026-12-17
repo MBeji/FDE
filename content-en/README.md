@@ -100,6 +100,14 @@ Use these terms everywhere. They are also those of the English interface.
 | conduite du changement | change management |
 | mise en production | go-live |
 | exploitation | operations |
+| mission (d'un FDE chez un client) ; responsable de mission | mission ; mission lead |
+| SAV Augmenté (le système du cas Voxalis) | Augmented Support |
+| Assistance & SAV Entreprises (le domaine du cas) | Business Support & After-Sales |
+| Orchestrateur de cas ; Agent Qualification, Diagnostic, Résolution, Communication, Qualité | Case Orchestrator ; Qualification, Diagnostic, Resolution, Communication, Quality Agent |
+| obligatoire, recommandé, contextuel (standards) | mandatory, recommended, contextual |
+| recette ; astreinte ; coupe-circuit ; disjoncteur | staging ; on-call ; kill switch ; circuit breaker |
+| registre RAID | RAID log |
+| SI | information system (IT systems) |
 
 ## Section headings
 
