@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/i18n/client";
+
 /**
  * Matrice valeur × faisabilité (échelle 1 à 5).
  * Chaque point porte le numéro de la ligne correspondante du tableau, qui donne les valeurs exactes.
@@ -28,18 +32,19 @@ export function Matrice({ points }: { points: PointMatrice[] }) {
     return { ...p, cx: x(p.faisabilite) + rang * 13, cy: y(p.valeur) - rang * 5 };
   });
 
+  const t = useT();
   const zones = [
-    { nom: "Gains rapides", fx: 4.375, vy: 5.2 },
-    { nom: "Paris structurants", fx: 3.125, vy: 5.2 },
-    { nom: "À incuber", fx: 1.75, vy: 5.2 },
-    { nom: "À écarter", fx: 3, vy: 1.22 },
+    { nom: t("Gains rapides", "Quick wins"), fx: 4.375, vy: 5.2 },
+    { nom: t("Paris structurants", "Structural bets"), fx: 3.125, vy: 5.2 },
+    { nom: t("À incuber", "To incubate"), fx: 1.75, vy: 5.2 },
+    { nom: t("À écarter", "To drop"), fx: 3, vy: 1.22 },
   ];
 
   return (
     <figure>
       {/* Sur mobile, la matrice garde une largeur lisible et défile horizontalement. */}
       <div className="defilement-fin overflow-x-auto">
-        <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Matrice valeur et faisabilité des cas d'usage" className="w-full min-w-[30rem]">
+        <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={t("Matrice valeur et faisabilité des cas d'usage", "Value and feasibility matrix of the use cases")} className="w-full min-w-[30rem]">
           {[1, 2, 3, 4, 5].map((n) => (
             <g key={n}>
               <line x1={x(n)} y1={y(1)} x2={x(n)} y2={y(5)} stroke="var(--grid)" strokeWidth={1} />
@@ -62,15 +67,15 @@ export function Matrice({ points }: { points: PointMatrice[] }) {
             </text>
           ))}
           <text x={(x(1) + x(5)) / 2} y={H - 4} fontSize={11.5} fill="var(--ink-2)" textAnchor="middle">
-            Faisabilité
+            {t("Faisabilité", "Feasibility")}
           </text>
           <text x={12} y={(y(1) + y(5)) / 2} fontSize={11.5} fill="var(--ink-2)" textAnchor="middle" transform={`rotate(-90 12 ${(y(1) + y(5)) / 2})`}>
-            Valeur
+            {t("Valeur", "Value")}
           </text>
           {places.map((p) => (
             <g key={p.numero}>
               <circle cx={p.cx} cy={p.cy} r={11} fill={p.attenue ? "var(--series-muted)" : "var(--series-1)"} stroke="var(--surface)" strokeWidth={2}>
-                <title>{`${p.numero}. ${p.titre} — valeur ${p.valeur.toFixed(1)}, faisabilité ${p.faisabilite.toFixed(1)}`}</title>
+                <title>{t(`${p.numero}. ${p.titre} — valeur ${p.valeur.toFixed(1)}, faisabilité ${p.faisabilite.toFixed(1)}`, `${p.numero}. ${p.titre} — value ${p.valeur.toFixed(1)}, feasibility ${p.faisabilite.toFixed(1)}`)}</title>
               </circle>
               <text x={p.cx} y={p.cy + 3.8} fontSize={10.5} fontWeight={600} textAnchor="middle" fill={p.attenue ? "var(--ink)" : "#ffffff"} pointerEvents="none">
                 {p.numero}
@@ -82,13 +87,13 @@ export function Matrice({ points }: { points: PointMatrice[] }) {
       <figcaption className="mt-1 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[0.75rem] text-ink-2">
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-series-1" aria-hidden />
-          Retenu ou à arbitrer
+          {t("Retenu ou à arbitrer", "Selected or to decide")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-series-muted" aria-hidden />
-          Différé ou écarté
+          {t("Différé ou écarté", "Deferred or dropped")}
         </span>
-        <span className="text-ink-3">Les numéros renvoient au tableau.</span>
+        <span className="text-ink-3">{t("Les numéros renvoient au tableau.", "Numbers refer to the table.")}</span>
       </figcaption>
     </figure>
   );

@@ -57,7 +57,8 @@ export interface Phase {
   nom: string;
   /** Verbe-titre court, par exemple « Poser le bon problème ». */
   promesse: string;
-  temps: "Stratégie" | "Conception" | "Réalisation" | "Valeur";
+  /** L'un des quatre temps (TEMPS de referentiels.ts), dans la langue des données. */
+  temps: string;
   duree: string;
   resume: string;
   objectifs: string[];

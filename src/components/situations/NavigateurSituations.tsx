@@ -1,19 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Flag } from "lucide-react";
 import { IconeSituation } from "@/components/situations/icones";
 import { Carte } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useEstClient } from "@/lib/stockage";
-import {
-  SITUATIONS,
-  TYPES_RESSOURCE,
-  type RessourceSituation,
-  type Situation,
-  type TypeRessource,
-} from "@/data/situations";
+import { useLangue, useT } from "@/i18n/client";
+import { situations } from "@/data/i18n/situations";
+import type { RessourceSituation, Situation, TypeRessource } from "@/data/situations";
 
 /* Ancre de l'URL, lue uniquement côté navigateur et suivie au fil des changements. */
 function abonnerAncre(rappel: () => void) {
@@ -23,12 +19,13 @@ function abonnerAncre(rappel: () => void) {
 const lireAncre = () => window.location.hash;
 const ancreServeur = () => "";
 
-function situationDepuisAncre(ancre: string): string | null {
+function situationDepuisAncre(ancre: string, SITUATIONS: Situation[]): string | null {
   const id = decodeURIComponent(ancre.replace(/^#/, ""));
   return SITUATIONS.some((s) => s.id === id) ? id : null;
 }
 
 export function NavigateurSituations() {
+  const { SITUATIONS } = situations(useLangue());
   const estClient = useEstClient();
   const ancre = useSyncExternalStore(abonnerAncre, lireAncre, ancreServeur);
   const [choix, setChoix] = useState<{ id: string; ancre: string } | null>(
@@ -37,7 +34,7 @@ export function NavigateurSituations() {
   const detail = useRef<HTMLDivElement>(null);
 
   // Un choix par clic reste valable tant que l'ancre n'a pas changé depuis (retour arrière, lien externe).
-  const depuisAncre = estClient ? situationDepuisAncre(ancre) : null;
+  const depuisAncre = estClient ? situationDepuisAncre(ancre, SITUATIONS) : null;
   const choixValide = choix && choix.ancre === ancre ? choix.id : null;
   const activeId = choixValide ?? depuisAncre ?? SITUATIONS[0].id;
   const active = SITUATIONS.find((s) => s.id === activeId) ?? SITUATIONS[0];
@@ -100,7 +97,9 @@ export function NavigateurSituations() {
 }
 
 function DetailSituation({ situation }: { situation: Situation }) {
-  const groupes = grouperRessources(situation.ressources);
+  const t = useT();
+  const { TYPES_RESSOURCE } = situations(useLangue());
+  const groupes = grouperRessources(situation.ressources, TYPES_RESSOURCE);
 
   return (
     <Carte className="p-5 sm:p-6">
@@ -116,13 +115,13 @@ function DetailSituation({ situation }: { situation: Situation }) {
       <div className="mt-4 flex gap-2.5 rounded-lg border border-accent-line bg-accent-soft px-3.5 py-3">
         <Flag className="mt-0.5 size-4 flex-none text-accent" aria-hidden />
         <p className="text-[0.9rem] leading-relaxed text-ink">
-          <span className="font-semibold">Par où commencer : </span>
+          <span className="font-semibold">{t("Par où commencer : ", "Where to start: ")}</span>
           {situation.commencer}
         </p>
       </div>
 
       <h3 className="mt-6 mb-3 text-[0.95rem] font-semibold text-ink">
-        Étape par étape
+        {t("Étape par étape", "Step by step")}
       </h3>
       <ol className="space-y-3">
         {situation.etapes.map((e, i) => (
@@ -151,7 +150,7 @@ function DetailSituation({ situation }: { situation: Situation }) {
       </ol>
 
       <h3 className="mt-6 mb-3 text-[0.95rem] font-semibold text-ink">
-        Ressources complémentaires
+        {t("Ressources complémentaires", "Further resources")}
       </h3>
       <div className="grid gap-5 md:grid-cols-2">
         {groupes.map(([type, ressources]) => (
@@ -183,6 +182,7 @@ function DetailSituation({ situation }: { situation: Situation }) {
 
 function grouperRessources(
   ressources: RessourceSituation[],
+  TYPES_RESSOURCE: Record<TypeRessource, { ordre: number }>,
 ): [TypeRessource, RessourceSituation[]][] {
   const parType = new Map<TypeRessource, RessourceSituation[]>();
   for (const r of ressources) {

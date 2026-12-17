@@ -1,3 +1,4 @@
+import { estLangue, type Langue } from "@/i18n/langues";
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModeCopilote } from "@/data/types";
 import { documentDeLaPage, documentsPertinents, sommaireDuPortail } from "@/lib/copilote/connaissances";
@@ -50,6 +51,7 @@ interface Corps {
   mode?: ModeCopilote;
   page?: string;
   mission?: string;
+  langue?: string;
 }
 
 export async function POST(request: Request) {
@@ -92,12 +94,15 @@ export async function POST(request: Request) {
   const chemin = typeof corps.page === "string" ? corps.page.slice(0, LIMITES.chemin) : "";
   const mission = typeof corps.mission === "string" ? corps.mission.slice(0, LIMITES.caracteresMission) : "";
   const question = messages.at(-1)!.content;
+  const langue: Langue = estLangue(corps.langue) ? corps.langue : "fr";
 
   // Contexte de la demande : la page consultée, les pages du portail les plus proches de la question, la mission.
-  const pageCourante = chemin ? documentDeLaPage(chemin) : null;
-  const pertinents = documentsPertinents(question, pageCourante ? [pageCourante.href] : []);
+  const pageCourante = chemin ? documentDeLaPage(chemin, langue) : null;
+  const pertinents = documentsPertinents(question, pageCourante ? [pageCourante.href] : [], 3, langue);
   const contexte = [
     INSTRUCTIONS_MODE[mode],
+    langue === "en" &&
+      "Le FDE utilise la version anglaise du portail : réponds en anglais (anglais britannique), avec la terminologie anglaise du portail (AI-Native Journey ; phases Frame, Diagnose, Target, Reinvent, Design, Build, Industrialise, Sustain ; gates G0 à G7). Les liens vers le portail gardent leur chemin sans préfixe de langue (par exemple /templates/fiche-agent) : le portail ajoute le préfixe.",
     chemin && `Le FDE consulte actuellement la page ${chemin} du portail.`,
     pageCourante &&
       `<page_consultee titre="${pageCourante.titre}" chemin="${pageCourante.href}">\n${pageCourante.texte}\n</page_consultee>`,

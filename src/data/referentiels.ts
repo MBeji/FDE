@@ -91,7 +91,7 @@ export const PHASES_RESUME: Record<
   },
 };
 
-export const TEMPS = ["Stratégie", "Conception", "Réalisation", "Valeur"] as const;
+export const TEMPS: readonly string[] = ["Stratégie", "Conception", "Réalisation", "Valeur"];
 
 export const FILS: Record<FilId, { nom: string; principe: string }> = {
   valeur: {

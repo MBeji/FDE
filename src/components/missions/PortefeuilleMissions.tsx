@@ -1,20 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ArrowRight, FlaskConical, Plus, Trash2, Upload } from "lucide-react";
 import { Bouton, CLASSES_SAISIE, Carte, Champ, Jauge, Pastille, Vide } from "@/components/ui";
-import { phases } from "@/data/phases";
-import { PHASES_RESUME, PHASE_IDS, SECTEURS } from "@/data/referentiels";
+import { phasesDe } from "@/data/i18n/phases";
+import { referentiels } from "@/data/i18n/referentiels";
+import { PHASE_IDS } from "@/data/referentiels";
 import type { SecteurId } from "@/data/types";
+import { useLangue, useNaviguer, useT } from "@/i18n/client";
+import { LOCALE } from "@/i18n/langues";
 import { cn } from "@/lib/cn";
 import {
-  FORMATS_MISSION,
   activerMission,
   aujourdhui,
   avancementMission,
   creerMission,
   importerMission,
+  libellesMission,
   supprimerMission,
   useMissions,
   type FormatMissionId,
@@ -36,28 +38,34 @@ const VIDE = {
 };
 
 function Formulaire({ fermer }: { fermer: () => void }) {
-  const router = useRouter();
+  const naviguer = useNaviguer();
+  const l = useLangue();
+  const t = useT();
+  const { SECTEURS } = referentiels(l);
+  const { FORMATS_MISSION } = libellesMission(l);
   const [f, setF] = useState({ ...VIDE, debut: aujourdhui() });
   const champ = <K extends keyof typeof VIDE>(k: K, v: (typeof VIDE)[K]) => setF({ ...f, [k]: v });
   const valide = f.nom.trim() && f.client.trim();
 
   return (
     <Carte className="mb-8 p-5 sm:p-6">
-      <h2 className="text-[1.1rem] font-semibold text-ink">Nouvelle mission</h2>
+      <h2 className="text-[1.1rem] font-semibold text-ink">{t("Nouvelle mission", "New mission")}</h2>
       <p className="mt-1 mb-5 text-[0.86rem] text-ink-2">
-        Ces informations pré-remplissent les templates et donnent son contexte au copilote. Elles
-        restent sur ce poste.
+        {t(
+          "Ces informations pré-remplissent les templates et donnent son contexte au copilote. Elles restent sur ce poste.",
+          "This information pre-fills the templates and gives the copilot its context. It stays on this device.",
+        )}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Champ libelle="Nom de la mission *">
-          <input className={CLASSES_SAISIE} value={f.nom} onChange={(e) => champ("nom", e.target.value)} placeholder="Réinvention du SAV Entreprises" />
+        <Champ libelle={t("Nom de la mission *", "Mission name *")}>
+          <input className={CLASSES_SAISIE} value={f.nom} onChange={(e) => champ("nom", e.target.value)} placeholder={t("Réinvention du SAV Entreprises", "Reinvention of Business After-Sales")} />
         </Champ>
-        <Champ libelle="Client *">
-          <input className={CLASSES_SAISIE} value={f.client} onChange={(e) => champ("client", e.target.value)} placeholder="Nom du client" />
+        <Champ libelle={t("Client *", "Client *")}>
+          <input className={CLASSES_SAISIE} value={f.client} onChange={(e) => champ("client", e.target.value)} placeholder={t("Nom du client", "Client name")} />
         </Champ>
-        <Champ libelle="Secteur">
+        <Champ libelle={t("Secteur", "Sector")}>
           <select className={CLASSES_SAISIE} value={f.secteur} onChange={(e) => champ("secteur", e.target.value as SecteurId | "")}>
-            <option value="">Non précisé</option>
+            <option value="">{t("Non précisé", "Not specified")}</option>
             {Object.entries(SECTEURS)
               .filter(([id]) => id !== "transverse")
               .map(([id, nom]) => (
@@ -67,22 +75,22 @@ function Formulaire({ fermer }: { fermer: () => void }) {
               ))}
           </select>
         </Champ>
-        <Champ libelle="Domaine transformé">
-          <input className={CLASSES_SAISIE} value={f.domaine} onChange={(e) => champ("domaine", e.target.value)} placeholder="Assistance & SAV Entreprises" />
+        <Champ libelle={t("Domaine transformé", "Domain transformed")}>
+          <input className={CLASSES_SAISIE} value={f.domaine} onChange={(e) => champ("domaine", e.target.value)} placeholder={t("Assistance & SAV Entreprises", "Business Support & After-Sales")} />
         </Champ>
-        <Champ libelle="Sponsor">
-          <input className={CLASSES_SAISIE} value={f.sponsor} onChange={(e) => champ("sponsor", e.target.value)} placeholder="Nom, fonction" />
+        <Champ libelle={t("Sponsor", "Sponsor")}>
+          <input className={CLASSES_SAISIE} value={f.sponsor} onChange={(e) => champ("sponsor", e.target.value)} placeholder={t("Nom, fonction", "Name, role")} />
         </Champ>
-        <Champ libelle="Lead FDE">
-          <input className={CLASSES_SAISIE} value={f.auteur} onChange={(e) => champ("auteur", e.target.value)} placeholder="Votre nom" />
+        <Champ libelle={t("Lead FDE", "FDE lead")}>
+          <input className={CLASSES_SAISIE} value={f.auteur} onChange={(e) => champ("auteur", e.target.value)} placeholder={t("Votre nom", "Your name")} />
         </Champ>
-        <Champ libelle="Date de démarrage">
+        <Champ libelle={t("Date de démarrage", "Start date")}>
           <input type="date" className={CLASSES_SAISIE} value={f.debut} onChange={(e) => champ("debut", e.target.value)} />
         </Champ>
       </div>
 
       <fieldset className="mt-5">
-        <legend className="mb-2 text-[0.8rem] font-medium text-ink">Format de mission</legend>
+        <legend className="mb-2 text-[0.8rem] font-medium text-ink">{t("Format de mission", "Mission format")}</legend>
         <div className="grid gap-2 lg:grid-cols-5">
           {(Object.entries(FORMATS_MISSION) as [FormatMissionId, (typeof FORMATS_MISSION)[FormatMissionId]][]).map(
             ([id, format]) => (
@@ -118,10 +126,13 @@ function Formulaire({ fermer }: { fermer: () => void }) {
       </fieldset>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Champ libelle="Problème à résoudre" aide="Un indicateur, une ampleur, une échéance. Peut être complété après le cadrage.">
+        <Champ
+          libelle={t("Problème à résoudre", "Problem to solve")}
+          aide={t("Un indicateur, une ampleur, une échéance. Peut être complété après le cadrage.", "An indicator, a scale, a deadline. Can be completed after framing.")}
+        >
           <textarea className={cn(CLASSES_SAISIE, "min-h-20")} value={f.probleme} onChange={(e) => champ("probleme", e.target.value)} />
         </Champ>
-        <Champ libelle="Ambition chiffrée" aide="L'ordre de grandeur de la valeur visée.">
+        <Champ libelle={t("Ambition chiffrée", "Quantified ambition")} aide={t("L'ordre de grandeur de la valeur visée.", "The order of magnitude of the value targeted.")}>
           <textarea className={cn(CLASSES_SAISIE, "min-h-20")} value={f.ambition} onChange={(e) => champ("ambition", e.target.value)} />
         </Champ>
       </div>
@@ -132,14 +143,14 @@ function Formulaire({ fermer }: { fermer: () => void }) {
           disabled={!valide}
           onClick={() => {
             creerMission({ ...f, nom: f.nom.trim(), client: f.client.trim() });
-            router.push("/missions/active");
+            naviguer("/missions/active");
           }}
         >
-          Créer et ouvrir la mission
+          {t("Créer et ouvrir la mission", "Create and open the mission")}
           <ArrowRight className="size-4" aria-hidden />
         </Bouton>
         <Bouton variante="discret" onClick={fermer}>
-          Annuler
+          {t("Annuler", "Cancel")}
         </Bouton>
       </div>
     </Carte>
@@ -147,7 +158,12 @@ function Formulaire({ fermer }: { fermer: () => void }) {
 }
 
 export function PortefeuilleMissions() {
-  const router = useRouter();
+  const naviguer = useNaviguer();
+  const l = useLangue();
+  const t = useT();
+  const { phases } = phasesDe(l);
+  const { PHASES_RESUME, SECTEURS } = referentiels(l);
+  const { FORMATS_MISSION } = libellesMission(l);
   const estClient = useEstClient();
   const { missions, active } = useMissions();
   const [creation, setCreation] = useState(false);
@@ -156,14 +172,14 @@ export function PortefeuilleMissions() {
 
   function ouvrir(id: string) {
     activerMission(id);
-    router.push("/missions/active");
+    naviguer("/missions/active");
   }
 
   async function importer(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    setErreur(importerMission(await f.text()));
+    setErreur(importerMission(await f.text(), l));
   }
 
   return (
@@ -171,20 +187,20 @@ export function PortefeuilleMissions() {
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Bouton variante="primaire" onClick={() => setCreation(true)} disabled={creation}>
           <Plus className="size-4" aria-hidden />
-          Nouvelle mission
+          {t("Nouvelle mission", "New mission")}
         </Bouton>
         <Bouton
           onClick={() => {
-            importerMission(JSON.stringify(missionExemple()));
-            router.push("/missions/active");
+            importerMission(JSON.stringify(missionExemple(l)), l);
+            naviguer("/missions/active");
           }}
         >
           <FlaskConical className="size-4" aria-hidden />
-          Charger la mission d&apos;exemple
+          {t("Charger la mission d'exemple", "Load the example mission")}
         </Bouton>
         <Bouton onClick={() => fichier.current?.click()}>
           <Upload className="size-4" aria-hidden />
-          Importer
+          {t("Importer", "Import")}
         </Bouton>
         <input ref={fichier} type="file" accept="application/json,.json" className="hidden" onChange={importer} />
       </div>
@@ -198,9 +214,11 @@ export function PortefeuilleMissions() {
       {creation && <Formulaire fermer={() => setCreation(false)} />}
 
       {estClient && !missions.length && !creation && (
-        <Vide titre="Aucune mission pour l'instant">
-          Créez votre mission, ou chargez la mission d&apos;exemple pour découvrir l&apos;espace de travail
-          avec le cas fil rouge.
+        <Vide titre={t("Aucune mission pour l'instant", "No missions yet")}>
+          {t(
+            "Créez votre mission, ou chargez la mission d'exemple pour découvrir l'espace de travail avec le cas fil rouge.",
+            "Create your mission, or load the example mission to discover the workspace with the running case.",
+          )}
         </Vide>
       )}
 
@@ -213,7 +231,7 @@ export function PortefeuilleMissions() {
               <li key={m.id}>
                 <Carte className="flex h-full flex-col p-5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {active?.id === m.id && <Pastille ton="bon">Mission active</Pastille>}
+                    {active?.id === m.id && <Pastille ton="bon">{t("Mission active", "Active mission")}</Pastille>}
                     <Pastille>{FORMATS_MISSION[m.format].nom}</Pastille>
                     {m.secteur && <Pastille>{SECTEURS[m.secteur]}</Pastille>}
                   </div>
@@ -221,15 +239,15 @@ export function PortefeuilleMissions() {
                   <p className="text-[0.86rem] text-ink-2">{m.client}</p>
                   <div className="mt-4 flex items-center gap-3">
                     <Jauge valeur={taux} />
-                    <span className="flex-none text-[0.8rem] font-semibold tabular-nums">{Math.round(taux * 100)} %</span>
+                    <span className="flex-none text-[0.8rem] font-semibold tabular-nums">{t(`${Math.round(taux * 100)} %`, `${Math.round(taux * 100)}%`)}</span>
                   </div>
                   <p className="mt-1.5 text-[0.78rem] text-ink-3">
-                    Phase {phase.numero} · {phase.nom} · mise à jour le{" "}
-                    {new Date(m.majLe).toLocaleDateString("fr-FR")}
+                    Phase {phase.numero} · {phase.nom} · {t("mise à jour le", "updated on")}{" "}
+                    {new Date(m.majLe).toLocaleDateString(LOCALE[l])}
                   </p>
                   <div className="mt-auto flex items-center gap-2 pt-5">
                     <Bouton variante="primaire" taille="sm" onClick={() => ouvrir(m.id)}>
-                      Ouvrir
+                      {t("Ouvrir", "Open")}
                       <ArrowRight className="size-3.5" aria-hidden />
                     </Bouton>
                     <Bouton
@@ -237,13 +255,17 @@ export function PortefeuilleMissions() {
                       taille="sm"
                       className="ml-auto"
                       onClick={() => {
-                        if (window.confirm(`Supprimer définitivement la mission « ${m.nom} » de ce poste ?`)) {
+                        if (
+                          window.confirm(
+                            t(`Supprimer définitivement la mission « ${m.nom} » de ce poste ?`, `Permanently delete the mission “${m.nom}” from this device?`),
+                          )
+                        ) {
                           supprimerMission(m.id);
                         }
                       }}
                     >
                       <Trash2 className="size-3.5" aria-hidden />
-                      Supprimer
+                      {t("Supprimer", "Delete")}
                     </Bouton>
                   </div>
                 </Carte>

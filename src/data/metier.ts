@@ -15,7 +15,7 @@ export interface LienRessource {
 /* 1. Le rôle                                                          */
 /* ------------------------------------------------------------------ */
 
-export const MISSION_FDE =
+export const MISSION_FDE: string =
   "Transformer un problème métier du client en résultat mesuré en production, puis rendre le client capable de le faire vivre et de le reproduire sans nous.";
 
 export interface Responsabilite {

@@ -5,15 +5,18 @@ import { Sparkles } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { useShell } from "@/components/shell/ShellProvider";
 import { Bouton, CLASSES_SAISIE, Carte, Pastille, Vide } from "@/components/ui";
-import { MODES_COPILOTE, PHASES_RESUME, PHASE_IDS, SECTEURS } from "@/data/referentiels";
+import { referentiels } from "@/data/i18n/referentiels";
+import { PHASE_IDS } from "@/data/referentiels";
 import type { ModeCopilote, PromptModele } from "@/data/types";
+import { useLangue, useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { useMissions, type Mission } from "@/lib/missions";
 import { useEstClient } from "@/lib/stockage";
 
 /** Valeurs proposées d'office à partir de la mission active, quand le nom de la variable s'y prête. */
-function valeursMission(m: Mission | null): Record<string, string> {
+function valeursMission(m: Mission | null, R: ReturnType<typeof referentiels>): Record<string, string> {
   if (!m) return {};
+  const { PHASES_RESUME, SECTEURS } = R;
   return {
     client: m.client,
     mission: m.nom,
@@ -31,6 +34,10 @@ function remplir(prompt: string, valeurs: Record<string, string>): string {
 }
 
 export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
+  const t = useT();
+  const R = referentiels(useLangue());
+  const { MODES_COPILOTE, PHASES_RESUME } = R;
+  const transverse = t("Transverse", "Cross-cutting");
   const { ouvrirCopilote } = useShell();
   const estClient = useEstClient();
   const { active } = useMissions();
@@ -53,7 +60,7 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
     [prompts, phase, mode],
   );
   const prompt = visibles.find((p) => p.id === choisi) ?? visibles[0];
-  const proposees = valeursMission(estClient ? active : null);
+  const proposees = valeursMission(estClient ? active : null, R);
   const valeurs = prompt
     ? Object.fromEntries(prompt.variables.map((v) => [v.nom, saisies[prompt.id]?.[v.nom] ?? proposees[v.nom] ?? ""]))
     : {};
@@ -63,7 +70,7 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
     <div>
       <div className="mb-5 flex flex-col gap-2.5 rounded-xl border border-line bg-surface p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 w-14 flex-none text-[0.75rem] font-medium text-ink-3">Phase</span>
+          <span className="mr-1 w-14 flex-none text-[0.75rem] font-medium text-ink-3">{t("Phase", "Phase")}</span>
           {[...PHASE_IDS, "transverse" as const].map((p) => (
             <button
               key={p}
@@ -75,12 +82,12 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
                 phase === p ? "border-ink bg-ink font-medium text-bg" : "border-line text-ink-2 hover:border-line-strong",
               )}
             >
-              {p === "transverse" ? "Transverse" : `${PHASES_RESUME[p].numero}. ${PHASES_RESUME[p].nom}`}
+              {p === "transverse" ? transverse : `${PHASES_RESUME[p].numero}. ${PHASES_RESUME[p].nom}`}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 w-14 flex-none text-[0.75rem] font-medium text-ink-3">Mode</span>
+          <span className="mr-1 w-14 flex-none text-[0.75rem] font-medium text-ink-3">{t("Mode", "Mode")}</span>
           {(Object.entries(MODES_COPILOTE) as [ModeCopilote, { nom: string; description: string }][]).map(([id, m]) => (
             <button
               key={id}
@@ -100,7 +107,7 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
       </div>
 
       {!prompt ? (
-        <Vide titre="Aucun prompt pour ces filtres" />
+        <Vide titre={t("Aucun prompt pour ces filtres", "No prompts for these filters")} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <ul className="defilement-fin flex flex-col gap-1 lg:max-h-[46rem] lg:overflow-y-auto lg:pr-1">
@@ -118,7 +125,7 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
                 >
                   <span className="block text-[0.88rem] leading-snug font-medium text-ink">{p.titre}</span>
                   <span className="mt-1 block text-[0.72rem] text-ink-3">
-                    {MODES_COPILOTE[p.mode].nom} · {p.phase === "transverse" ? "Transverse" : PHASES_RESUME[p.phase].nom}
+                    {MODES_COPILOTE[p.mode].nom} · {p.phase === "transverse" ? transverse : PHASES_RESUME[p.phase].nom}
                   </span>
                 </button>
               </li>
@@ -128,7 +135,11 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
           <Carte ref={detail} className="min-w-0 scroll-mt-24 p-5">
             <div className="flex flex-wrap items-center gap-1.5">
               <Pastille ton="accent">{MODES_COPILOTE[prompt.mode].nom}</Pastille>
-              <Pastille>{prompt.phase === "transverse" ? "Transverse" : `Phase ${PHASES_RESUME[prompt.phase].numero} · ${PHASES_RESUME[prompt.phase].nom}`}</Pastille>
+              <Pastille>
+                {prompt.phase === "transverse"
+                  ? transverse
+                  : `Phase ${PHASES_RESUME[prompt.phase].numero} · ${PHASES_RESUME[prompt.phase].nom}`}
+              </Pastille>
             </div>
             <h2 className="mt-3 text-[1.2rem] font-semibold tracking-tight text-ink">{prompt.titre}</h2>
             <p className="mt-1 text-[0.9rem] leading-relaxed text-ink-2">{prompt.objectif}</p>
@@ -147,7 +158,7 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
                       <Balise
                         className={cn(CLASSES_SAISIE, longue && "min-h-24")}
                         value={valeurs[v.nom]}
-                        placeholder={v.exemple ? `Ex. : ${v.exemple}` : undefined}
+                        placeholder={v.exemple ? t(`Ex. : ${v.exemple}`, `E.g. ${v.exemple}`) : undefined}
                         onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
                           setSaisies({ ...saisies, [prompt.id]: { ...saisies[prompt.id], [v.nom]: e.target.value } })
                         }
@@ -165,14 +176,14 @@ export function BibliothequePrompts({ prompts }: { prompts: PromptModele[] }) {
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Bouton variante="primaire" onClick={() => ouvrirCopilote(texte)}>
                 <Sparkles className="size-4" aria-hidden />
-                Lancer dans le copilote
+                {t("Lancer dans le copilote", "Run in the copilot")}
               </Bouton>
-              <BoutonCopier texte={texte} libelle="Copier le prompt" />
+              <BoutonCopier texte={texte} libelle={t("Copier le prompt", "Copy the prompt")} />
             </div>
 
             {prompt.conseils && prompt.conseils.length > 0 && (
               <div className="mt-5 border-t border-line pt-4">
-                <p className="surtitre mb-2">Conseils d&apos;usage</p>
+                <p className="surtitre mb-2">{t("Conseils d'usage", "Usage tips")}</p>
                 <ul className="flex flex-col gap-1.5">
                   {prompt.conseils.map((c) => (
                     <li key={c} className="flex gap-2 text-[0.85rem] leading-relaxed text-ink-2">

@@ -2,11 +2,41 @@ import type { ReactNode } from "react";
 
 /** Les sections de la page, dans l'ordre du sommaire. */
 export const SECTIONS_METIER = [
-  { id: "role", titre: "Le rôle", resume: "Mission, responsabilités, double compétence" },
-  { id: "comparatif", titre: "Le FDE et les autres rôles", resume: "Développeur, consultant, architecte, chef de projet" },
-  { id: "charte", titre: "La charte FDE", resume: "Douze engagements observables" },
-  { id: "pool", titre: "Les règles du pool", resume: "Avant, pendant et après la mission" },
-  { id: "situations", titre: "Situations délicates", resume: "Dix fiches réflexes à 48 heures" },
+  {
+    id: "role",
+    titre: "Le rôle",
+    resume: "Mission, responsabilités, double compétence",
+    titreEn: "The role",
+    resumeEn: "Mission, responsibilities, dual skill set",
+  },
+  {
+    id: "comparatif",
+    titre: "Le FDE et les autres rôles",
+    resume: "Développeur, consultant, architecte, chef de projet",
+    titreEn: "The FDE and other roles",
+    resumeEn: "Developer, consultant, architect, project manager",
+  },
+  {
+    id: "charte",
+    titre: "La charte FDE",
+    resume: "Douze engagements observables",
+    titreEn: "The FDE charter",
+    resumeEn: "Twelve observable commitments",
+  },
+  {
+    id: "pool",
+    titre: "Les règles du pool",
+    resume: "Avant, pendant et après la mission",
+    titreEn: "The pool rules",
+    resumeEn: "Before, during and after the mission",
+  },
+  {
+    id: "situations",
+    titre: "Situations délicates",
+    resume: "Dix fiches réflexes à 48 heures",
+    titreEn: "Tricky situations",
+    resumeEn: "Ten 48-hour playbook cards",
+  },
 ] as const;
 
 export type SectionMetierId = (typeof SECTIONS_METIER)[number]["id"];

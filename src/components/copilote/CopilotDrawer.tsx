@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/Lien";
+import { useCheminCourant, useLangue, useT } from "@/i18n/client";
+import { tr, type Langue } from "@/i18n/langues";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, BriefcaseBusiness, FileText, Library, RotateCcw, Sparkles, Square, X } from "lucide-react";
 import { Markdown } from "@/components/Markdown";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { useShell } from "@/components/shell/ShellProvider";
-import { MODES_COPILOTE } from "@/data/referentiels";
+import { referentiels } from "@/data/i18n/referentiels";
 import type { ModeCopilote } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { contexteMission, useMissions } from "@/lib/missions";
@@ -25,7 +26,7 @@ interface Message {
 
 type Statut = "inconnu" | "configure" | "non-configure";
 
-const AMORCES: Record<ModeCopilote, string[]> = {
+const AMORCES_FR: Record<ModeCopilote, string[]> = {
   guide: [
     "Par quoi commencer cette semaine, compte tenu de ma phase ?",
     "Comment vérifier qu'il faut vraiment un agent pour ce cas d'usage ?",
@@ -48,14 +49,59 @@ const AMORCES: Record<ModeCopilote, string[]> = {
   ],
 };
 
-function inviteAutonome(question: string, mode: ModeCopilote, mission: string | null, page: string): string {
+const AMORCES_EN: Record<ModeCopilote, string[]> = {
+  guide: [
+    "Where should I start this week, given my phase?",
+    "How do I check that this use case really needs an agent?",
+    "Which deliverables do I need before the next gate?",
+  ],
+  redacteur: [
+    "Draft the mission charter from the following elements: ",
+    "Write an agent sheet for the following agent: ",
+    "Prepare this week's progress update from these notes: ",
+  ],
+  challenger: [
+    "Critique this business case the way a CFO would: ",
+    "What are the flaws in this agent design? ",
+    "Does my problem statement hold up? Here it is: ",
+  ],
+  coach: [
+    "Prepare me for the end-of-phase steering committee: here are my key messages: ",
+    "My sponsor has stopped making decisions. Help me prepare the conversation.",
+    "Play a site manager who is worried about their team, I'm practising.",
+  ],
+};
+
+/** Messages d'erreur du service du copilote, par code, pour l'interface anglaise. */
+const ERREURS_EN: Record<string, string> = {
+  "requete-invalide": "Invalid or overly long conversation. Start a new conversation.",
+  debit: "Too many requests in a short time. Try again in a few minutes.",
+};
+
+function inviteAutonome(
+  langue: Langue,
+  question: string,
+  mode: ModeCopilote,
+  mission: string | null,
+  page: string,
+): string {
+  const { MODES_COPILOTE } = referentiels(langue);
   return [
-    "Tu aides un Forward Deployed Engineer qui conduit une mission de transformation AI-Native chez un client.",
+    tr(
+      langue,
+      "Tu aides un Forward Deployed Engineer qui conduit une mission de transformation AI-Native chez un client.",
+      "You are helping a Forward Deployed Engineer who is leading an AI-Native transformation mission at a client.",
+    ),
     MODES_COPILOTE[mode].description,
-    mission && `Contexte de la mission :\n${mission}`,
-    page !== "/" && `Page du référentiel méthodologique consultée : ${page}`,
-    `Demande : ${question}`,
-    "Signale tes hypothèses et ce qui te manque plutôt que d'inventer des faits ou des chiffres.",
+    mission && tr(langue, `Contexte de la mission :\n${mission}`, `Mission context:\n${mission}`),
+    page !== "/" &&
+      tr(langue, `Page du référentiel méthodologique consultée : ${page}`, `Page of the methodology portal being viewed: ${page}`),
+    tr(langue, `Demande : ${question}`, `Request: ${question}`),
+    tr(
+      langue,
+      "Signale tes hypothèses et ce qui te manque plutôt que d'inventer des faits ou des chiffres.",
+      "State your assumptions and what you are missing rather than inventing facts or figures.",
+    ),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -63,7 +109,11 @@ function inviteAutonome(question: string, mode: ModeCopilote, mission: string | 
 
 export function CopilotDrawer() {
   const { copiloteOuvert, setCopiloteOuvert, demande } = useShell();
-  const pathname = usePathname();
+  const pathname = useCheminCourant();
+  const langue = useLangue();
+  const t = useT();
+  const { MODES_COPILOTE } = referentiels(langue);
+  const AMORCES = langue === "en" ? AMORCES_EN : AMORCES_FR;
   const estClient = useEstClient();
   const { active } = useMissions();
 
@@ -103,20 +153,26 @@ export function CopilotDrawer() {
     fil.current?.scrollTo({ top: fil.current.scrollHeight });
   }, [messages]);
 
-  const mission = estClient && active && avecMission ? contexteMission(active) : null;
+  const mission = estClient && active && avecMission ? contexteMission(active, langue) : null;
 
   async function repondreHorsLigne(question: string) {
-    const index = await chargerIndex();
+    const index = await chargerIndex(langue);
     const ressources = chercher(index, question, false, 6);
     setMessages((m) => [
       ...m,
       {
         role: "assistant",
         content: ressources.length
-          ? "Le copilote IA n'est pas configuré sur ce déploiement. Voici les ressources du portail les plus proches de votre question :"
-          : "Le copilote IA n'est pas configuré sur ce déploiement, et aucune ressource du portail ne correspond directement à cette question.",
+          ? t(
+              "Le copilote IA n'est pas configuré sur ce déploiement. Voici les ressources du portail les plus proches de votre question :",
+              "The AI copilot is not configured on this deployment. Here are the portal resources closest to your question:",
+            )
+          : t(
+              "Le copilote IA n'est pas configuré sur ce déploiement, et aucune ressource du portail ne correspond directement à cette question.",
+              "The AI copilot is not configured on this deployment, and no portal resource directly matches this question.",
+            ),
         ressources,
-        invite: inviteAutonome(question, mode, mission, pathname),
+        invite: inviteAutonome(langue, question, mode, mission, pathname),
       },
     ]);
   }
@@ -144,6 +200,7 @@ export function CopilotDrawer() {
           mode,
           page: pathname,
           mission: mission ?? undefined,
+          langue,
         }),
       });
 
@@ -153,8 +210,12 @@ export function CopilotDrawer() {
         return;
       }
       if (!reponse.ok || !reponse.body) {
-        const erreur = (await reponse.json().catch(() => null)) as { message?: string } | null;
-        setMessages((m) => [...m, { role: "assistant", content: `_${erreur?.message ?? "Le copilote est indisponible. Réessayez."}_` }]);
+        const erreur = (await reponse.json().catch(() => null)) as { erreur?: string; message?: string } | null;
+        const message =
+          langue === "en"
+            ? ((erreur?.erreur && ERREURS_EN[erreur.erreur]) ?? "The copilot is unavailable. Try again.")
+            : (erreur?.message ?? "Le copilote est indisponible. Réessayez.");
+        setMessages((m) => [...m, { role: "assistant", content: `_${message}_` }]);
         return;
       }
 
@@ -172,7 +233,7 @@ export function CopilotDrawer() {
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") {
-        setMessages((m) => [...m, { role: "assistant", content: "_Connexion interrompue. Réessayez._" }]);
+        setMessages((m) => [...m, { role: "assistant", content: t("_Connexion interrompue. Réessayez._", "_Connection interrupted. Try again._") }]);
       }
     } finally {
       setEnCours(false);
@@ -184,15 +245,15 @@ export function CopilotDrawer() {
 
   return (
     <aside
-      aria-label="Copilote"
+      aria-label={t("Copilote", "Copilot")}
       className="hors-impression fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-line bg-surface shadow-modal sm:w-[30rem]"
     >
       <header className="flex h-14 flex-none items-center gap-2 border-b border-line px-4">
         <Sparkles className="size-4 text-accent" aria-hidden />
-        <h2 className="text-[0.95rem] font-semibold text-ink">Copilote</h2>
+        <h2 className="text-[0.95rem] font-semibold text-ink">{t("Copilote", "Copilot")}</h2>
         {statut === "non-configure" && (
           <span className="rounded-md border border-warning/40 bg-warning-soft px-1.5 py-px text-[0.68rem] font-medium text-warning-ink">
-            Mode hors ligne
+            {t("Mode hors ligne", "Offline mode")}
           </span>
         )}
         <div className="ml-auto flex items-center gap-0.5">
@@ -204,8 +265,8 @@ export function CopilotDrawer() {
                 setMessages([]);
               }}
               className="rounded-lg p-2 text-ink-2 hover:bg-surface-2 hover:text-ink"
-              aria-label="Nouvelle conversation"
-              title="Nouvelle conversation"
+              aria-label={t("Nouvelle conversation", "New conversation")}
+              title={t("Nouvelle conversation", "New conversation")}
             >
               <RotateCcw className="size-4" />
             </button>
@@ -214,14 +275,14 @@ export function CopilotDrawer() {
             type="button"
             onClick={() => setCopiloteOuvert(false)}
             className="rounded-lg p-2 text-ink-2 hover:bg-surface-2 hover:text-ink"
-            aria-label="Fermer le copilote"
+            aria-label={t("Fermer le copilote", "Close the copilot")}
           >
             <X className="size-4" />
           </button>
         </div>
       </header>
 
-      <div className="flex flex-none gap-1 border-b border-line p-2" role="radiogroup" aria-label="Mode du copilote">
+      <div className="flex flex-none gap-1 border-b border-line p-2" role="radiogroup" aria-label={t("Mode du copilote", "Copilot mode")}>
         {(Object.entries(MODES_COPILOTE) as [ModeCopilote, { nom: string; description: string }][]).map(([id, m]) => (
           <button
             key={id}
@@ -245,8 +306,11 @@ export function CopilotDrawer() {
           <div>
             <p className="text-[0.9rem] leading-relaxed text-ink-2">
               <strong className="font-semibold text-ink">{MODES_COPILOTE[mode].nom}.</strong>{" "}
-              {MODES_COPILOTE[mode].description} Je connais la méthode, les frameworks, les templates
-              et les guides du portail, ainsi que la page que vous consultez.
+              {MODES_COPILOTE[mode].description}{" "}
+              {t(
+                "Je connais la méthode, les frameworks, les templates et les guides du portail, ainsi que la page que vous consultez.",
+                "I know the portal's method, frameworks, templates and guides, as well as the page you are viewing.",
+              )}
             </p>
             <ul className="mt-4 flex flex-col gap-1.5">
               {AMORCES[mode].map((a) => (
@@ -267,14 +331,19 @@ export function CopilotDrawer() {
               className="mt-4 inline-flex items-center gap-1.5 text-[0.82rem] font-medium text-accent hover:underline"
             >
               <Library className="size-3.5" aria-hidden />
-              Bibliothèque de prompts
+              {t("Bibliothèque de prompts", "Prompt library")}
             </Link>
             {statut === "non-configure" && (
               <p className="mt-5 rounded-lg border border-warning/40 bg-warning-soft p-3 text-[0.82rem] leading-relaxed text-ink">
-                Le copilote IA n&apos;est pas configuré sur ce déploiement (variable{" "}
-                <code className="font-mono text-[0.78rem]">ANTHROPIC_API_KEY</code>). En attendant, vos
-                questions renvoient vers les ressources du portail, avec une invite prête à coller dans
-                votre assistant habituel.
+                {t(
+                  "Le copilote IA n'est pas configuré sur ce déploiement (variable ",
+                  "The AI copilot is not configured on this deployment (",
+                )}
+                <code className="font-mono text-[0.78rem]">ANTHROPIC_API_KEY</code>
+                {t(
+                  "). En attendant, vos questions renvoient vers les ressources du portail, avec une invite prête à coller dans votre assistant habituel.",
+                  " variable). Meanwhile, your questions point to the portal's resources, with a prompt ready to paste into your usual assistant.",
+                )}
               </p>
             )}
           </div>
@@ -292,7 +361,7 @@ export function CopilotDrawer() {
                   ) : (
                     <p className="flex items-center gap-2 text-[0.85rem] text-ink-3" aria-live="polite">
                       <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
-                      Réflexion en cours…
+                      {t("Réflexion en cours…", "Thinking…")}
                     </p>
                   )}
                   {m.ressources && m.ressources.length > 0 && (
@@ -313,7 +382,7 @@ export function CopilotDrawer() {
                   {(m.invite || (m.content && !(enCours && i === messages.length - 1))) && (
                     <div className="mt-2.5">
                       {m.invite ? (
-                        <BoutonCopier texte={m.invite} libelle="Copier l'invite pour un autre assistant" />
+                        <BoutonCopier texte={m.invite} libelle={t("Copier l'invite pour un autre assistant", "Copy the prompt for another assistant")} />
                       ) : (
                         <BoutonCopier texte={m.content} />
                       )}
@@ -328,16 +397,19 @@ export function CopilotDrawer() {
 
       <footer className="flex-none border-t border-line p-3">
         <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[0.72rem] text-ink-3">
-          <span className="flex items-center gap-1 rounded-md border border-line px-1.5 py-0.5" title="La page consultée est transmise au copilote">
+          <span className="flex items-center gap-1 rounded-md border border-line px-1.5 py-0.5" title={t("La page consultée est transmise au copilote", "The page you are viewing is sent to the copilot")}>
             <FileText className="size-3" aria-hidden />
-            <span className="max-w-[11rem] truncate">{pathname === "/" ? "Accueil" : pathname}</span>
+            <span className="max-w-[11rem] truncate">{pathname === "/" ? t("Accueil", "Home") : pathname}</span>
           </span>
           {estClient && active && (
             <button
               type="button"
               aria-pressed={avecMission}
               onClick={() => setAvecMission(!avecMission)}
-              title="Transmettre ou non le résumé de la mission active au copilote"
+              title={t(
+                "Transmettre ou non le résumé de la mission active au copilote",
+                "Send the active mission's summary to the copilot, or not",
+              )}
               className={cn(
                 "flex items-center gap-1 rounded-md border px-1.5 py-0.5 transition-colors",
                 avecMission ? "border-accent-line bg-accent-soft text-accent-strong" : "border-line line-through",
@@ -360,8 +432,11 @@ export function CopilotDrawer() {
               }
             }}
             rows={Math.min(8, Math.max(2, saisie.split("\n").length))}
-            placeholder="Posez votre question, ou collez un document à critiquer…"
-            aria-label="Message au copilote"
+            placeholder={t(
+              "Posez votre question, ou collez un document à critiquer…",
+              "Ask your question, or paste a document to critique…",
+            )}
+            aria-label={t("Message au copilote", "Message to the copilot")}
             className="defilement-fin max-h-56 flex-1 resize-none bg-transparent px-1.5 py-1 text-[0.9rem] leading-relaxed text-ink outline-none placeholder:text-ink-3"
           />
           {enCours ? (
@@ -369,7 +444,7 @@ export function CopilotDrawer() {
               type="button"
               onClick={() => controleur.current?.abort()}
               className="flex size-8 flex-none items-center justify-center rounded-lg bg-ink text-bg"
-              aria-label="Arrêter la génération"
+              aria-label={t("Arrêter la génération", "Stop generating")}
             >
               <Square className="size-3.5" fill="currentColor" />
             </button>
@@ -379,15 +454,17 @@ export function CopilotDrawer() {
               onClick={() => envoyer()}
               disabled={!saisie.trim()}
               className="flex size-8 flex-none items-center justify-center rounded-lg bg-ink text-bg transition-opacity disabled:opacity-30"
-              aria-label="Envoyer"
+              aria-label={t("Envoyer", "Send")}
             >
               <ArrowUp className="size-4" />
             </button>
           )}
         </div>
         <p className="mt-1.5 text-[0.68rem] leading-snug text-ink-3">
-          Vos messages et le contexte indiqué ci-dessus sont envoyés à l&apos;API du modèle. N&apos;y collez pas de
-          données que le client n&apos;autorise pas à sortir. Vérifiez toujours une réponse avant de l&apos;utiliser.
+          {t(
+            "Vos messages et le contexte indiqué ci-dessus sont envoyés à l'API du modèle. N'y collez pas de données que le client n'autorise pas à sortir. Vérifiez toujours une réponse avant de l'utiliser.",
+            "Your messages and the context shown above are sent to the model's API. Do not paste any data the client does not allow out. Always check an answer before using it.",
+          )}
         </p>
       </footer>
     </aside>

@@ -1,6 +1,7 @@
 import "server-only";
 import brut from "@/generated/content.json";
 import type { PhaseId } from "@/data/types";
+import type { Langue } from "@/i18n/langues";
 
 /**
  * Accès au contenu compilé depuis content/ par scripts/build-content.mjs.
@@ -14,6 +15,8 @@ export interface Titre {
 }
 
 export interface Framework {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   id: string;
   titre: string;
   resume: string;
@@ -30,6 +33,8 @@ export interface Framework {
 }
 
 export interface Template {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   id: string;
   titre: string;
   resume: string;
@@ -46,6 +51,8 @@ export interface Template {
 }
 
 export interface Guide {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   id: string;
   titre: string;
   resume: string;
@@ -61,6 +68,8 @@ export interface Guide {
 }
 
 export interface FicheSavoir {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   id: string;
   titre: string;
   resume: string;
@@ -88,6 +97,8 @@ export interface VersionSkill {
 }
 
 export interface Skill {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   /** Le `name` du skill : identifiant, nom de dossier et segment d'URL. */
   id: string;
   titre: string;
@@ -140,6 +151,8 @@ export interface EtapeWorkflow {
 }
 
 export interface Workflow {
+  /** Faux quand la page est servie en français faute de traduction. */
+  traduit: boolean;
   id: string;
   titre: string;
   resume: string;
@@ -178,7 +191,7 @@ export interface TaxonomieSkills {
   diffusions: EntreeTaxonomie[];
 }
 
-const contenu = brut as unknown as {
+interface Corpus {
   frameworks: Framework[];
   templates: Template[];
   guides: Guide[];
@@ -186,31 +199,69 @@ const contenu = brut as unknown as {
   skills: Skill[];
   workflows: Workflow[];
   taxonomieSkills: TaxonomieSkills;
-};
+}
 
-export const frameworks = contenu.frameworks;
-export const templates = contenu.templates;
-export const guides = contenu.guides;
-export const savoir = contenu.savoir;
-export const skills = contenu.skills;
-export const workflows = contenu.workflows;
-export const taxonomieSkills = contenu.taxonomieSkills;
+const corpus = brut as unknown as Record<Langue, Corpus>;
 
 const index = <T extends { id: string }>(liste: T[]) => new Map(liste.map((x) => [x.id, x]));
 
-const frameworksParId = index(frameworks);
-const templatesParId = index(templates);
-const guidesParId = index(guides);
-const savoirParId = index(savoir);
-const skillsParId = index(skills);
-const workflowsParId = index(workflows);
+/** Le contenu du portail dans une langue. Une page non traduite y figure en français, avec traduit: false. */
+function construire(c: Corpus) {
+  const frameworksParId = index(c.frameworks);
+  const templatesParId = index(c.templates);
+  const guidesParId = index(c.guides);
+  const savoirParId = index(c.savoir);
+  const skillsParId = index(c.skills);
+  const workflowsParId = index(c.workflows);
+  return {
+    frameworks: c.frameworks,
+    templates: c.templates,
+    guides: c.guides,
+    savoir: c.savoir,
+    skills: c.skills,
+    workflows: c.workflows,
+    taxonomieSkills: c.taxonomieSkills,
+    getFramework: (id: string) => frameworksParId.get(id),
+    getTemplate: (id: string) => templatesParId.get(id),
+    getGuide: (id: string) => guidesParId.get(id),
+    getFicheSavoir: (id: string) => savoirParId.get(id),
+    getSkill: (id: string) => skillsParId.get(id),
+    getWorkflow: (id: string) => workflowsParId.get(id),
+    statistiques: {
+      frameworks: c.frameworks.length,
+      templates: c.templates.length,
+      guides: c.guides.length,
+      savoir: c.savoir.length,
+      skills: c.skills.length,
+      workflows: c.workflows.length,
+    },
+  };
+}
 
-export const getFramework = (id: string) => frameworksParId.get(id);
-export const getTemplate = (id: string) => templatesParId.get(id);
-export const getGuide = (id: string) => guidesParId.get(id);
-export const getFicheSavoir = (id: string) => savoirParId.get(id);
-export const getSkill = (id: string) => skillsParId.get(id);
-export const getWorkflow = (id: string) => workflowsParId.get(id);
+export type Contenu = ReturnType<typeof construire>;
+
+const parLangue: Record<Langue, Contenu> = { fr: construire(corpus.fr), en: construire(corpus.en) };
+
+export function contenuDe(langue: Langue): Contenu {
+  return parLangue[langue];
+}
+
+/* Accès directs en français, langue de référence (serveur MCP, fichiers SKILL.md bruts). */
+const fr = parLangue.fr;
+export const frameworks = fr.frameworks;
+export const templates = fr.templates;
+export const guides = fr.guides;
+export const savoir = fr.savoir;
+export const skills = fr.skills;
+export const workflows = fr.workflows;
+export const taxonomieSkills = fr.taxonomieSkills;
+export const getFramework = fr.getFramework;
+export const getTemplate = fr.getTemplate;
+export const getGuide = fr.getGuide;
+export const getFicheSavoir = fr.getFicheSavoir;
+export const getSkill = fr.getSkill;
+export const getWorkflow = fr.getWorkflow;
+export const statistiques = fr.statistiques;
 
 /** Résout une liste d'identifiants en ignorant ceux qui n'existent pas. */
 export function resoudre<T>(ids: string[] | undefined, getter: (id: string) => T | undefined): T[] {
@@ -220,12 +271,3 @@ export function resoudre<T>(ids: string[] | undefined, getter: (id: string) => T
 export function minutesDeLecture(mots: number): number {
   return Math.max(1, Math.round(mots / 220));
 }
-
-export const statistiques = {
-  frameworks: frameworks.length,
-  templates: templates.length,
-  guides: guides.length,
-  savoir: savoir.length,
-  skills: skills.length,
-  workflows: workflows.length,
-};

@@ -1,18 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, FlaskConical } from "lucide-react";
 import { Radar } from "@/components/charts/Radar";
 import { ActionsResultat, fmt } from "@/components/outils/commun";
 import { Bouton, Carte, Pastille, Vide, gererFlechesOnglets } from "@/components/ui";
-import {
-  DIMENSIONS_MATURITE,
-  EXEMPLE_VOXALIS,
-  NIVEAUX_MATURITE,
-  niveauPourScore,
-  type DimensionMaturite,
-} from "@/data/maturite";
+import { maturite } from "@/data/i18n/maturite";
+import { DIMENSIONS_MATURITE as DIMENSIONS_FR, type DimensionMaturite } from "@/data/maturite";
+import { useLangue, useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { creerStock, useStock } from "@/lib/stockage";
 
@@ -20,16 +16,16 @@ const stock = creerStock<Record<string, number>>("fde-atlas:outil:maturite:v1", 
 
 /** Libellés courts des dimensions, pour les axes du radar. */
 /** Onglets dans l'ordre : les dimensions puis le résultat (index = étape). */
-const ID_ONGLETS = [...DIMENSIONS_MATURITE.map((d) => d.id), "resultat"];
+const ID_ONGLETS = [...DIMENSIONS_FR.map((d) => d.id), "resultat"];
 
-const NOMS_COURTS: Record<string, string> = {
-  vision: "Vision",
-  valeur: "Valeur",
-  donnees: "Données",
-  techno: "Technologie",
-  talents: "Talents",
-  organisation: "Organisation",
-  agentique: "Agentique",
+const NOMS_COURTS: Record<string, { fr: string; en: string }> = {
+  vision: { fr: "Vision", en: "Vision" },
+  valeur: { fr: "Valeur", en: "Value" },
+  donnees: { fr: "Données", en: "Data" },
+  techno: { fr: "Technologie", en: "Technology" },
+  talents: { fr: "Talents", en: "Talent" },
+  organisation: { fr: "Organisation", en: "Organisation" },
+  agentique: { fr: "Agentique", en: "Agentic" },
 };
 
 function scoreDimension(d: DimensionMaturite, reponses: Record<string, number>): number | null {
@@ -44,6 +40,10 @@ function recommandation(d: DimensionMaturite, score: number): string {
 }
 
 export function OutilMaturite() {
+  const l = useLangue();
+  const t = useT();
+  const { DIMENSIONS_MATURITE, EXEMPLE_VOXALIS, NIVEAUX_MATURITE, niveauPourScore } = maturite(l);
+  const f = (n: number, d = 0) => fmt(n, d, l);
   const [reponses, setReponses] = useStock(stock);
   const [etape, setEtape] = useState(0);
 
@@ -60,34 +60,40 @@ export function OutilMaturite() {
   const markdown =
     moyenne !== null && niveau
       ? [
-          "# Diagnostic de maturité AI-Native",
+          t("# Diagnostic de maturité AI-Native", "# AI-Native maturity diagnostic"),
           "",
-          `**Score global : ${fmt(moyenne, 1)} sur 5 — niveau ${niveau.niveau} « ${niveau.nom} »** (${repondues} réponses sur ${total})`,
+          t(
+            `**Score global : ${f(moyenne, 1)} sur 5 — niveau ${niveau.niveau} « ${niveau.nom} »** (${repondues} réponses sur ${total})`,
+            `**Overall score: ${f(moyenne, 1)} out of 5 — level ${niveau.niveau} “${niveau.nom}”** (${repondues} answers out of ${total})`,
+          ),
           "",
           niveau.description,
           "",
-          `**Ce que cela implique pour la mission** : ${niveau.implication}`,
+          t(`**Ce que cela implique pour la mission** : ${niveau.implication}`, `**What this means for the mission**: ${niveau.implication}`),
           "",
-          "| Dimension | Score | Niveau |",
+          t("| Dimension | Score | Niveau |", "| Dimension | Score | Level |"),
           "| --- | --- | --- |",
-          ...notes.map((x) => `| ${x.d.nom} | ${fmt(x.score, 1)} | ${niveauPourScore(x.score).nom} |`),
+          ...notes.map((x) => `| ${x.d.nom} | ${f(x.score, 1)} | ${niveauPourScore(x.score).nom} |`),
           "",
           maillonFaible &&
-            `**Maillon faible : ${maillonFaible.d.nom}** (${fmt(maillonFaible.score, 1)}). C'est la dimension qui fixe le rythme de la transformation.`,
+            t(
+              `**Maillon faible : ${maillonFaible.d.nom}** (${f(maillonFaible.score, 1)}). C'est la dimension qui fixe le rythme de la transformation.`,
+              `**Weakest link: ${maillonFaible.d.nom}** (${f(maillonFaible.score, 1)}). This is the dimension that sets the pace of the transformation.`,
+            ),
           "",
-          "## Recommandations par dimension",
+          t("## Recommandations par dimension", "## Recommendations by dimension"),
           "",
           ...[...notes]
             .sort((a, b) => a.score - b.score)
-            .flatMap((x) => [`### ${x.d.nom} — ${fmt(x.score, 1)}`, "", recommandation(x.d, x.score), ""]),
-          "## Détail des réponses",
+            .flatMap((x) => [`### ${x.d.nom} — ${f(x.score, 1)}`, "", recommandation(x.d, x.score), ""]),
+          t("## Détail des réponses", "## Detailed answers"),
           "",
           ...DIMENSIONS_MATURITE.flatMap((d) => [
             `**${d.nom}**`,
             "",
             ...d.questions
               .filter((q) => reponses[q.id])
-              .map((q) => `- ${q.intitule} : ${reponses[q.id]} — ${q.niveaux[reponses[q.id] - 1]}`),
+              .map((q) => `- ${q.intitule}${t(" :", ":")} ${reponses[q.id]} — ${q.niveaux[reponses[q.id] - 1]}`),
             "",
           ]),
         ]
@@ -100,7 +106,7 @@ export function OutilMaturite() {
       <div className="mb-5 flex flex-wrap items-start gap-2">
         <div
           role="tablist"
-          aria-label="Dimensions et résultat"
+          aria-label={t("Dimensions et résultat", "Dimensions and result")}
           onKeyDown={(e) => gererFlechesOnglets(e, ID_ONGLETS, ID_ONGLETS[etape], (id) => setEtape(ID_ONGLETS.indexOf(id)))}
           className="flex min-w-0 flex-1 basis-full items-start gap-1 sm:basis-auto"
         >
@@ -140,7 +146,7 @@ export function OutilMaturite() {
               surResultat ? "border-accent bg-accent text-on-accent" : "border-accent-line bg-accent-soft text-accent-strong",
             )}
           >
-            Résultat
+            {t("Résultat", "Result")}
           </button>
         </div>
         <Bouton
@@ -151,15 +157,18 @@ export function OutilMaturite() {
           }}
         >
           <FlaskConical className="size-3.5" aria-hidden />
-          Exemple Voxalis
+          {t("Exemple Voxalis", "Voxalis example")}
         </Bouton>
       </div>
 
       {!surResultat ? (
         <div>
           <p className="mb-4 max-w-3xl text-[0.9rem] leading-relaxed text-ink-2">
-            <strong className="font-semibold text-ink">{dimension.nom}.</strong> {dimension.description} Choisissez
-            pour chaque ligne le niveau qui décrit la réalité observée, preuves à l&apos;appui, pas l&apos;intention.
+            <strong className="font-semibold text-ink">{dimension.nom}.</strong> {dimension.description}{" "}
+            {t(
+              "Choisissez pour chaque ligne le niveau qui décrit la réalité observée, preuves à l'appui, pas l'intention.",
+              "For each line, choose the level that describes the observed reality, backed by evidence, not the intention.",
+            )}
           </p>
           <div className="flex flex-col gap-4">
             {dimension.questions.map((q) => (
@@ -199,24 +208,30 @@ export function OutilMaturite() {
           <div className="mt-5 flex justify-between">
             <Bouton disabled={etape === 0} onClick={() => setEtape(etape - 1)}>
               <ArrowLeft className="size-4" aria-hidden />
-              Précédent
+              {t("Précédent", "Previous")}
             </Bouton>
             <Bouton variante="primaire" onClick={() => setEtape(etape + 1)}>
-              {etape === DIMENSIONS_MATURITE.length - 1 ? "Voir le résultat" : "Dimension suivante"}
+              {etape === DIMENSIONS_MATURITE.length - 1 ? t("Voir le résultat", "See the result") : t("Dimension suivante", "Next dimension")}
               <ArrowRight className="size-4" aria-hidden />
             </Bouton>
           </div>
         </div>
       ) : moyenne === null || !niveau ? (
-        <Vide titre="Aucune réponse pour l'instant">
-          Répondez aux questions d&apos;au moins une dimension, ou chargez l&apos;exemple Voxalis.
+        <Vide titre={t("Aucune réponse pour l'instant", "No answers yet")}>
+          {t(
+            "Répondez aux questions d'au moins une dimension, ou chargez l'exemple Voxalis.",
+            "Answer the questions of at least one dimension, or load the Voxalis example.",
+          )}
         </Vide>
       ) : (
         <div className="flex flex-col gap-5">
           <ActionsResultat
             outil="maturite"
-            titre="Diagnostic de maturité AI-Native"
-            resume={`Score ${fmt(moyenne, 1)} sur 5, niveau « ${niveau.nom} »${maillonFaible ? `, maillon faible : ${maillonFaible.d.nom}` : ""}`}
+            titre={t("Diagnostic de maturité AI-Native", "AI-Native maturity diagnostic")}
+            resume={t(
+              `Score ${f(moyenne, 1)} sur 5, niveau « ${niveau.nom} »${maillonFaible ? `, maillon faible : ${maillonFaible.d.nom}` : ""}`,
+              `Score ${f(moyenne, 1)} out of 5, level “${niveau.nom}”${maillonFaible ? `, weakest link: ${maillonFaible.d.nom}` : ""}`,
+            )}
             markdown={markdown}
             donnees={reponses}
             onReinitialiser={() => {
@@ -227,16 +242,16 @@ export function OutilMaturite() {
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <Carte className="p-5 sm:p-6">
-              <p className="surtitre">Score global</p>
+              <p className="surtitre">{t("Score global", "Overall score")}</p>
               <p className="mt-2 flex items-baseline gap-2">
-                <span className="text-[3.4rem] leading-none font-semibold tracking-tight text-ink">{fmt(moyenne, 1)}</span>
-                <span className="text-[1rem] text-ink-3">sur 5</span>
+                <span className="text-[3.4rem] leading-none font-semibold tracking-tight text-ink">{f(moyenne, 1)}</span>
+                <span className="text-[1rem] text-ink-3">{t("sur 5", "out of 5")}</span>
               </p>
               <p className="mt-3 text-[1.05rem] font-semibold text-ink">
-                Niveau {niveau.niveau} · {niveau.nom}
+                {t("Niveau", "Level")} {niveau.niveau} · {niveau.nom}
               </p>
               <p className="mt-1 text-[0.9rem] leading-relaxed text-ink-2">{niveau.description}</p>
-              <ol className="mt-4 flex gap-1" aria-label="Échelle de maturité">
+              <ol className="mt-4 flex gap-1" aria-label={t("Échelle de maturité", "Maturity scale")}>
                 {NIVEAUX_MATURITE.map((n) => (
                   <li key={n.niveau} className="min-w-0 flex-1">
                     <span className={cn("block h-1.5 rounded-full", n.niveau <= niveau.niveau ? "bg-series-1" : "bg-accent-soft")} />
@@ -247,24 +262,24 @@ export function OutilMaturite() {
                 ))}
               </ol>
               <p className="mt-5 border-t border-line pt-4 text-[0.9rem] leading-relaxed text-ink">
-                <span className="font-semibold">Pour la mission : </span>
+                <span className="font-semibold">{t("Pour la mission : ", "For the mission: ")}</span>
                 {niveau.implication}
               </p>
               {repondues < total && (
                 <p className="mt-3 text-[0.78rem] text-ink-3">
-                  Résultat partiel : {repondues} réponses sur {total}.
+                  {t(`Résultat partiel : ${repondues} réponses sur ${total}.`, `Partial result: ${repondues} answers out of ${total}.`)}
                 </p>
               )}
             </Carte>
 
             <Carte className="grid items-center gap-4 p-4 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] sm:p-5">
-              <Radar titre="Profil de maturité par dimension" axes={notes.map((x) => ({ nom: x.d.nom, court: NOMS_COURTS[x.d.id], valeur: x.score }))} />
+              <Radar titre={t("Profil de maturité par dimension", "Maturity profile by dimension")} axes={notes.map((x) => ({ nom: x.d.nom, court: NOMS_COURTS[x.d.id]?.[l], valeur: x.score }))} />
               <ul className="flex flex-col gap-2.5">
                 {scores.map(({ d, score }) => (
                   <li key={d.id}>
                     <div className="flex items-baseline justify-between gap-3 text-[0.8rem]">
                       <span className={cn("text-ink", maillonFaible?.d.id === d.id && "font-semibold")}>{d.nom}</span>
-                      <span className="font-semibold text-ink tabular-nums">{score === null ? "—" : fmt(score, 1)}</span>
+                      <span className="font-semibold text-ink tabular-nums">{score === null ? "—" : f(score, 1)}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-accent-soft">
                       <div className="h-full rounded-full bg-series-1" style={{ width: `${((score ?? 0) / 5) * 100}%` }} />
@@ -277,14 +292,20 @@ export function OutilMaturite() {
 
           {maillonFaible && (
             <div className="rounded-xl border border-warning/50 bg-warning-soft p-4 text-[0.9rem] leading-relaxed text-ink">
-              <strong className="font-semibold">Maillon faible : {maillonFaible.d.nom}</strong> ({fmt(maillonFaible.score, 1)} sur 5).
-              Le profil compte plus que la moyenne : c&apos;est la dimension la plus faible qui fixe le rythme de la
-              transformation. Traitez-la dans la feuille de route avant d&apos;accélérer ailleurs.
+              <strong className="font-semibold">
+                {t("Maillon faible : ", "Weakest link: ")}
+                {maillonFaible.d.nom}
+              </strong>{" "}
+              ({f(maillonFaible.score, 1)} {t("sur 5", "out of 5")}).{" "}
+              {t(
+                "Le profil compte plus que la moyenne : c'est la dimension la plus faible qui fixe le rythme de la transformation. Traitez-la dans la feuille de route avant d'accélérer ailleurs.",
+                "The profile matters more than the average: the weakest dimension sets the pace of the transformation. Address it in the roadmap before speeding up elsewhere.",
+              )}
             </div>
           )}
 
           <div>
-            <h2 className="mb-3 text-[1.1rem] font-semibold text-ink">Recommandations, de la dimension la plus faible à la plus forte</h2>
+            <h2 className="mb-3 text-[1.1rem] font-semibold text-ink">{t("Recommandations, de la dimension la plus faible à la plus forte", "Recommendations, from the weakest dimension to the strongest")}</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {[...notes]
                 .sort((a, b) => a.score - b.score)
@@ -293,7 +314,7 @@ export function OutilMaturite() {
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-[0.95rem] font-semibold text-ink">{d.nom}</h3>
                       <Pastille>
-                        {fmt(score, 1)} · {niveauPourScore(score).nom}
+                        {f(score, 1)} · {niveauPourScore(score).nom}
                       </Pastille>
                     </div>
                     <p className="mt-2 text-[0.87rem] leading-relaxed text-ink-2">{recommandation(d, score)}</p>

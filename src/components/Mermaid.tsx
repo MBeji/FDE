@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 
 /** Lit les jetons de design pour que les diagrammes suivent le thème clair ou sombre. */
 function variablesDeTheme() {
@@ -44,6 +45,7 @@ const LARGEUR_MIN_LISIBLE = 620;
 const PART_MIN_LISIBLE = 0.6;
 
 export function Mermaid({ code }: { code: string }) {
+  const t = useT();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const conteneur = useRef<HTMLDivElement>(null);
   const [erreur, setErreur] = useState(false);
@@ -105,7 +107,7 @@ export function Mermaid({ code }: { code: string }) {
       ref={conteneur}
       data-mermaid
       role="img"
-      aria-label="Diagramme"
+      aria-label={t("Diagramme", "Diagram")}
       className="defilement-fin mb-5 min-h-24 overflow-x-auto rounded-[10px] border border-line bg-surface p-4 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
     />
   );

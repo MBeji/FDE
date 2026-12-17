@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
+import { T } from "@/i18n/Texte";
 import { Children, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -16,20 +17,23 @@ function texteDe(noeud: ReactNode): string {
 }
 
 const ENCADRES = {
-  note: { libelle: "Note", Icone: Info, classe: "border-line bg-surface-2 text-ink" },
-  tip: { libelle: "Conseil", Icone: Lightbulb, classe: "border-accent-line bg-accent-soft text-ink" },
+  note: { libelle: "Note", libelleEn: "Note", Icone: Info, classe: "border-line bg-surface-2 text-ink" },
+  tip: { libelle: "Conseil", libelleEn: "Tip", Icone: Lightbulb, classe: "border-accent-line bg-accent-soft text-ink" },
   important: {
     libelle: "Important",
+    libelleEn: "Important",
     Icone: OctagonAlert,
     classe: "border-accent-line bg-accent-soft text-ink",
   },
   warning: {
     libelle: "Attention",
+    libelleEn: "Warning",
     Icone: AlertTriangle,
     classe: "border-warning/50 bg-warning-soft text-ink",
   },
   caution: {
     libelle: "Attention",
+    libelleEn: "Caution",
     Icone: AlertTriangle,
     classe: "border-critical/40 bg-critical-soft text-ink",
   },
@@ -79,7 +83,7 @@ const composants: Components = {
         <Icone className="mt-0.5 size-4 flex-none text-ink-2" aria-hidden />
         <div className="min-w-0 text-[0.925rem] leading-relaxed [&>p:last-child]:mb-0 [&>p]:mb-2">
           <p className="!mb-1 text-xs font-semibold tracking-wide text-ink-2 uppercase">
-            {encadre.libelle}
+            <T fr={encadre.libelle} en={encadre.libelleEn} />
           </p>
           {children}
         </div>

@@ -14,6 +14,8 @@ import { lireBibliothequeSkills } from "./skills.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dossierContenu = path.join(racine, "content");
+/** Traductions anglaises : même arborescence que content/, mêmes identifiants. */
+const dossierContenuEn = path.join(racine, "content-en");
 const sortie = path.join(racine, "src", "generated", "content.json");
 const tolerant = process.argv.includes("--lenient");
 
@@ -119,8 +121,8 @@ function extraireTitres(markdown) {
   return titres;
 }
 
-function lireDossier(nom) {
-  const dossier = path.join(dossierContenu, nom);
+function lireDossier(nom, base = dossierContenu) {
+  const dossier = path.join(base, nom);
   if (!fs.existsSync(dossier)) return [];
   return fs
     .readdirSync(dossier)
@@ -352,6 +354,139 @@ for (const d of skills) verifierLiens(d._fichier, d.corps);
 for (const d of workflows) verifierLiens(d._fichier, d.corps);
 
 /* ------------------------------------------------------------------ */
+/* Traductions anglaises                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Une page traduite ne contient que ce qui se traduit : titre, résumé, champs de texte libres et corps.
+ * Les champs de structure (phases, catégorie, références croisées, tags…) viennent toujours de la page
+ * française, ce qui garantit que les deux versions restent alignées. Une page non traduite est servie
+ * en français, marquée « traduit: false ».
+ */
+const TEXTES_TRADUITS = {
+  frameworks: ["origine"],
+  templates: ["effort"],
+  guides: ["duree"],
+  savoir: ["secteur"],
+};
+
+function traduire(section, docsFr) {
+  const parId = new Map(docsFr.map((d) => [d.id, d]));
+  const traductions = new Map();
+  for (const doc of lireDossier(section, dossierContenuEn)) {
+    if (!parId.has(doc.id)) {
+      signaler(doc.relatif, `aucune page française « ${doc.id} » dans content/${section}`);
+      continue;
+    }
+    traductions.set(doc.id, doc);
+  }
+  return docsFr.map((fr) => {
+    const doc = traductions.get(fr.id);
+    if (!doc) return { ...fr, traduit: false };
+    const en = { ...fr, traduit: true, _fichier: doc.relatif, titre: exigerTexte(doc, "titre"), resume: exigerTexte(doc, "resume") };
+    for (const champ of TEXTES_TRADUITS[section]) {
+      en[champ] = section === "savoir" ? texteOptionnel(doc, champ) : exigerTexte(doc, champ);
+    }
+    if (section === "templates") {
+      const sections = {};
+      const morceaux = doc.corps.split(/^<!--\s*section:\s*([a-z-]+)\s*-->\s*$/m);
+      for (let i = 1; i < morceaux.length; i += 2) sections[morceaux[i]] = (morceaux[i + 1] ?? "").trim();
+      for (const s of SECTIONS_TEMPLATE) {
+        if (!sections[s]) signaler(doc.relatif, `section « ${s} » manquante ou vide`);
+      }
+      en.modeEmploi = sections["mode-emploi"] ?? fr.modeEmploi;
+      en.template = sections["template"] ?? fr.template;
+      en.exemple = sections["exemple"] ?? fr.exemple;
+      en.mots = compterMots(doc.corps);
+      verifierLiens(doc.relatif, en.modeEmploi);
+      verifierLiens(doc.relatif, en.template);
+      verifierLiens(doc.relatif, en.exemple);
+    } else {
+      en.corps = doc.corps;
+      en.titres = extraireTitres(doc.corps);
+      en.mots = compterMots(doc.corps);
+      verifierLiens(doc.relatif, en.corps);
+    }
+    return en;
+  });
+}
+
+/**
+ * Skills et workflows : content-en/skills/<id>.md et content-en/workflows/<id>.md.
+ * Front matter d'un skill : id, titre, description, entrees, sorties (listes dans le même ordre que le
+ * français). D'un workflow : id, titre, resume, declencheur, resultat, etapes (même nombre et même ordre,
+ * chacune avec intention et, si le français en a un, controle). Le corps suit le français section par section.
+ */
+function listeTraduite(doc, champ, attendu) {
+  const v = doc.meta[champ];
+  if (!Array.isArray(v) || v.length !== attendu.length || v.some((x) => typeof x !== "string" || !x.trim())) {
+    signaler(doc.relatif, `champ « ${champ} » : ${attendu.length} textes attendus, dans l'ordre du français`);
+    return attendu;
+  }
+  return v.map((x) => x.trim());
+}
+
+function traduireSkills() {
+  const traductions = new Map(lireDossier("skills", dossierContenuEn).map((d) => [d.id, d]));
+  for (const id of traductions.keys()) {
+    if (!ids.skills.has(id)) signaler(traductions.get(id).relatif, `aucun skill « ${id} »`);
+  }
+  return skills.map((fr) => {
+    const doc = traductions.get(fr.id);
+    if (!doc) return { ...fr, traduit: false };
+    verifierLiens(doc.relatif, doc.corps);
+    return {
+      ...fr,
+      traduit: true,
+      titre: exigerTexte(doc, "titre"),
+      description: exigerTexte(doc, "description"),
+      entrees: listeTraduite(doc, "entrees", fr.entrees),
+      sorties: listeTraduite(doc, "sorties", fr.sorties),
+      corps: doc.corps,
+      titres: extraireTitres(doc.corps),
+      mots: compterMots(doc.corps),
+    };
+  });
+}
+
+function traduireWorkflows() {
+  const traductions = new Map(lireDossier("workflows", dossierContenuEn).map((d) => [d.id, d]));
+  for (const id of traductions.keys()) {
+    if (!idsWorkflows.has(id)) signaler(traductions.get(id).relatif, `aucun workflow « ${id} »`);
+  }
+  return workflows.map((fr) => {
+    const doc = traductions.get(fr.id);
+    if (!doc) return { ...fr, traduit: false };
+    verifierLiens(doc.relatif, doc.corps);
+    const etapes = Array.isArray(doc.meta.etapes) ? doc.meta.etapes : [];
+    if (etapes.length !== fr.etapes.length) signaler(doc.relatif, `${fr.etapes.length} étapes attendues, dans l'ordre du français`);
+    return {
+      ...fr,
+      traduit: true,
+      titre: exigerTexte(doc, "titre"),
+      resume: exigerTexte(doc, "resume"),
+      declencheur: exigerTexte(doc, "declencheur"),
+      resultat: exigerTexte(doc, "resultat"),
+      etapes: fr.etapes.map((e, i) => ({
+        ...e,
+        intention: typeof etapes[i]?.intention === "string" ? etapes[i].intention.trim() : e.intention,
+        controle: e.controle ? (typeof etapes[i]?.controle === "string" ? etapes[i].controle.trim() : e.controle) : e.controle,
+      })),
+      corps: doc.corps,
+      titres: extraireTitres(doc.corps),
+    };
+  });
+}
+
+const skillsEn = traduireSkills();
+const workflowsEn = traduireWorkflows();
+
+const frameworksEn = traduire("frameworks", frameworks);
+const templatesEn = traduire("templates", templates);
+const guidesEn = traduire("guides", guides);
+const savoirEn = traduire("savoir", savoir);
+
+/* ------------------------------------------------------------------ */
 /* Sortie                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -362,18 +497,31 @@ const nettoyer = (liste) =>
     return copie;
   });
 
+const marquer = (liste, traduit) => liste.map((d) => ({ ...d, traduit }));
+
 fs.mkdirSync(path.dirname(sortie), { recursive: true });
 fs.writeFileSync(
   sortie,
   JSON.stringify(
     {
-      frameworks: nettoyer(frameworks),
-      templates: nettoyer(templates),
-      guides: nettoyer(guides),
-      savoir: nettoyer(savoir),
-      skills: nettoyer(skills),
-      workflows: nettoyer(workflows),
-      taxonomieSkills,
+      fr: {
+        frameworks: nettoyer(marquer(frameworks, true)),
+        templates: nettoyer(marquer(templates, true)),
+        guides: nettoyer(marquer(guides, true)),
+        savoir: nettoyer(marquer(savoir, true)),
+        skills: nettoyer(marquer(skills, true)),
+        workflows: nettoyer(marquer(workflows, true)),
+        taxonomieSkills,
+      },
+      en: {
+        frameworks: nettoyer(frameworksEn),
+        templates: nettoyer(templatesEn),
+        guides: nettoyer(guidesEn),
+        savoir: nettoyer(savoirEn),
+        skills: nettoyer(skillsEn),
+        workflows: nettoyer(workflowsEn),
+        taxonomieSkills,
+      },
     },
     null,
     1,
@@ -385,6 +533,8 @@ console.log(
   `Contenu : ${frameworks.length} frameworks, ${templates.length} templates, ${guides.length} guides, ${savoir.length} fiches de savoir (${total} pages).`,
 );
 console.log(`Skills : ${skills.length} skills, ${workflows.length} workflows.`);
+const traduits = [frameworksEn, templatesEn, guidesEn, savoirEn].flat().filter((d) => d.traduit).length;
+console.log(`Traduction anglaise : ${traduits} pages sur ${total} ; ${skillsEn.filter((d) => d.traduit).length} skills sur ${skills.length} ; ${workflowsEn.filter((d) => d.traduit).length} workflows sur ${workflows.length}.`);
 
 if (erreurs.length) {
   const titre = tolerant ? "avertissement(s)" : "erreur(s)";

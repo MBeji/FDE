@@ -5,12 +5,9 @@ import { ARBITRAGES, LIGNES_RACI, PRINCIPE_BINOME, ROLES_BINOME, contientA } fro
 import { AUTONOMIE, CONVICTIONS, FILS, OUTILS } from "@/data/referentiels";
 import { DOMAINES_STANDARDS } from "@/data/standards";
 import {
+  contenuDe,
   frameworks,
-  getFramework,
-  getGuide,
-  getFicheSavoir,
   getSkill,
-  getTemplate,
   getWorkflow,
   guides,
   savoir,
@@ -18,6 +15,7 @@ import {
   type Skill,
   type Workflow,
 } from "@/lib/content";
+import type { Langue } from "@/i18n/langues";
 import { nomEtape, nomRole, skillsPublies, workflowsPublies } from "@/lib/skills";
 
 /**
@@ -152,7 +150,8 @@ const texteWorkflow = (w: Workflow) =>
     w.corps,
   ].join("\n");
 
-function tousLesDocuments(): Document[] {
+function tousLesDocuments(langue: Langue): Document[] {
+  const { frameworks, guides, savoir, templates } = contenuDe(langue);
   return [
     ...skillsPublies.map((s) => ({
       href: `/skills/${s.id}`,
@@ -194,7 +193,10 @@ function tousLesDocuments(): Document[] {
 }
 
 const MOTS_VIDES = new Set(
-  "a au aux avec ce ces cette comment dans de des du elle en est et il je la le les leur ma mes mon ne nos notre nous on ou par pas pour que quel quelle quels quelles qui quoi sa se ses si son sur un une vos votre vous y faire fais fait dois doit peux peut faut moi aide".split(" "),
+  (
+    "a au aux avec ce ces cette comment dans de des du elle en est et il je la le les leur ma mes mon ne nos notre nous on ou par pas pour que quel quelle quels quelles qui quoi sa se ses si son sur un une vos votre vous y faire fais fait dois doit peux peut faut moi aide " +
+    "the and for with what how which who are can should could would does did this that these those from into about your you our have has must need want help"
+  ).split(" "),
 );
 
 function normaliser(t: string): string {
@@ -209,7 +211,8 @@ function termes(question: string): string[] {
 }
 
 /** Document du portail affiché sur la page d'où vient la question, s'il y en a un. */
-export function documentDeLaPage(chemin: string): Document | null {
+export function documentDeLaPage(chemin: string, langue: Langue = "fr"): Document | null {
+  const { getFramework, getGuide, getFicheSavoir, getTemplate } = contenuDe(langue);
   const [, section, id, sousId] = chemin.split("/");
   if (!id) return null;
   if (section === "skills") {
@@ -247,10 +250,10 @@ export function documentDeLaPage(chemin: string): Document | null {
 }
 
 /** Recherche lexicale simple : suffisante pour quelques centaines de pages, sans index externe. */
-export function documentsPertinents(question: string, exclure: string[], maximum = 3): Document[] {
+export function documentsPertinents(question: string, exclure: string[], maximum = 3, langue: Langue = "fr"): Document[] {
   const mots = termes(question);
   if (!mots.length) return [];
-  const notes = tousLesDocuments()
+  const notes = tousLesDocuments(langue)
     .filter((d) => !exclure.includes(d.href))
     .map((d) => {
       const titre = normaliser(d.titre);
