@@ -2,28 +2,28 @@ import Link from "@/components/Lien";
 import { ArrowRight } from "lucide-react";
 import { IconeSituation } from "@/components/situations/icones";
 import { Carte } from "@/components/ui";
-import { SITUATIONS } from "@/data/situations";
+import { situations } from "@/data/i18n/situations";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
 
 /**
  * Bloc compact des onze situations, chacune en lien vers /situations#<identifiant>.
- * Sans état : utilisable depuis un composant serveur (page d'accueil).
+ * Composant serveur (page d'accueil).
  */
-export function BlocSituations({
-  titre = "Que faites-vous en ce moment ?",
-}: {
-  titre?: string;
-}) {
+export async function BlocSituations({ titre }: { titre?: string }) {
+  const l = await langue();
+  const { SITUATIONS } = situations(l);
   return (
     <Carte className="p-5">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <h2 className="text-[1.05rem] font-semibold tracking-tight text-ink">
-          {titre}
+          {titre ?? tr(l, "Que faites-vous en ce moment ?", "What are you working on right now?")}
         </h2>
         <Link
           href="/situations"
           className="flex items-center gap-1 text-[0.85rem] font-medium text-accent hover:underline"
         >
-          Entrer par situation
+          {tr(l, "Entrer par situation", "Start from your situation")}
           <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>

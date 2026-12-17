@@ -3,26 +3,37 @@
 import { useState } from "react";
 import { Handshake } from "lucide-react";
 import { SectionMetier } from "@/components/metier/commun";
-import { COMPARATIF, ROLES, type RoleId } from "@/data/metier";
+import { metier } from "@/data/i18n/metier";
+import type { RoleId } from "@/data/metier";
+import { useLangue, useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
-const AUTRES_ROLES = ROLES.filter((r) => r.id !== "fde");
-
 export function ComparatifRoles() {
+  const t = useT();
+  const { COMPARATIF, ROLES } = metier(useLangue());
+  const AUTRES_ROLES = ROLES.filter((r) => r.id !== "fde");
   const [compare, setCompare] = useState<Exclude<RoleId, "fde">>("developpeur");
   const roleCompare = ROLES.find((r) => r.id === compare) ?? AUTRES_ROLES[0];
 
   return (
     <SectionMetier
       id="comparatif"
-      surtitre="2 · Positionnement"
-      titre="Le FDE et les autres rôles"
-      description="Le FDE complète ces métiers, il ne les remplace pas. La comparaison sert à clarifier, dès le cadrage, qui porte quoi dans l'équipe mixte."
+      surtitre={t("2 · Positionnement", "2 · Positioning")}
+      titre={t("Le FDE et les autres rôles", "The FDE and other roles")}
+      description={t(
+        "Le FDE complète ces métiers, il ne les remplace pas. La comparaison sert à clarifier, dès le cadrage, qui porte quoi dans l'équipe mixte.",
+        "The FDE complements these jobs; it does not replace them. The comparison helps clarify, from framing onwards, who owns what in the mixed team.",
+      )}
     >
       {/* Écrans larges : tableau complet. */}
       <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface shadow-card lg:block">
         <table className="w-full border-collapse text-left text-[0.84rem]">
-          <caption className="sr-only">Comparaison du FDE avec le développeur, le consultant, l&apos;architecte et le chef de projet</caption>
+          <caption className="sr-only">
+            {t(
+              "Comparaison du FDE avec le développeur, le consultant, l'architecte et le chef de projet",
+              "Comparison of the FDE with the developer, the consultant, the architect and the project manager",
+            )}
+          </caption>
           <thead>
             <tr className="border-b border-line bg-surface-2">
               <th scope="col" className="w-[13%] p-3 font-semibold text-ink-3">
@@ -61,7 +72,7 @@ export function ComparatifRoles() {
 
       {/* Mobile et tablette : le FDE face à un rôle choisi, en cartes empilées. */}
       <div className="lg:hidden">
-        <div role="tablist" aria-label="Rôle à comparer au FDE" className="flex flex-wrap gap-1.5">
+        <div role="tablist" aria-label={t("Rôle à comparer au FDE", "Role to compare with the FDE")} className="flex flex-wrap gap-1.5">
           {AUTRES_ROLES.map((r) => (
             <button
               key={r.id}
@@ -106,12 +117,12 @@ export function ComparatifRoles() {
 
       <h3 className="mt-8 flex items-center gap-2 text-[1.05rem] font-semibold text-ink">
         <Handshake className="size-4 text-accent" aria-hidden />
-        Comment le FDE travaille avec chacun
+        {t("Comment le FDE travaille avec chacun", "How the FDE works with each of them")}
       </h3>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {AUTRES_ROLES.map((r) => (
           <div key={r.id} className="rounded-xl border border-line bg-surface p-4">
-            <h4 className="text-[0.9rem] font-semibold text-ink">Avec le {r.nom.toLowerCase()}</h4>
+            <h4 className="text-[0.9rem] font-semibold text-ink">{t(`Avec le ${r.nom.toLowerCase()}`, `With the ${r.nom.toLowerCase()}`)}</h4>
             <p className="mt-1 text-[0.87rem] leading-relaxed text-ink-2">{r.complementarite}</p>
           </div>
         ))}

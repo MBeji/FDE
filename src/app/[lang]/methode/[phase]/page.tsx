@@ -18,19 +18,22 @@ import {
 import { BoutonCopilote } from "@/components/copilote/BoutonCopilote";
 import { BlocRail, ListeLiens, MiseEnPageDocument } from "@/components/Document";
 import { Carte, EnTetePage, Pastille, classesBouton } from "@/components/ui";
-import { getPhase, phases } from "@/data/phases";
-import { QUESTIONS_CLIENT } from "@/data/questions-client";
-import { ancrePhaseRaci } from "@/data/raci";
-import { FILS, OUTILS } from "@/data/referentiels";
+import { phases } from "@/data/phases";
+import { phasesDe } from "@/data/i18n/phases";
+import { questionsClientDe } from "@/data/i18n/questions-client";
+import { raciDe } from "@/data/i18n/raci";
+import { referentiels } from "@/data/i18n/referentiels";
 import type { Activite, FilId } from "@/data/types";
-import { getFicheSavoir, getFramework, getGuide, getTemplate, resoudre, skills } from "@/lib/content";
+import { tr, type Langue } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
+import { contenuDe, resoudre } from "@/lib/content";
 
 export function generateStaticParams() {
   return phases.map((p) => ({ phase: p.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/methode/[phase]">): Promise<Metadata> {
-  const p = getPhase((await params).phase);
+  const p = phasesDe(await langue()).getPhase((await params).phase);
   return p ? { title: `${p.numero}. ${p.nom}`, description: p.resume } : {};
 }
 
@@ -43,7 +46,9 @@ function Section({ id, titre, children }: { id: string; titre: string; children:
   );
 }
 
-function Ressources({ activite }: { activite: Activite }) {
+function Ressources({ activite, l }: { activite: Activite; l: Langue }) {
+  const { getFramework, getGuide, getTemplate } = contenuDe(l);
+  const { OUTILS } = referentiels(l);
   const groupes: { Icone: LucideIcon; liens: { href: string; nom: string }[] }[] = [
     {
       Icone: Shapes,
@@ -76,14 +81,14 @@ function Ressources({ activite }: { activite: Activite }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5">
       {groupes.flatMap(({ Icone, liens }) =>
-        liens.map((l) => (
-          <li key={l.href}>
+        liens.map((lien) => (
+          <li key={lien.href}>
             <Link
-              href={l.href}
+              href={lien.href}
               className="flex items-center gap-1.5 rounded-md border border-line bg-bg px-2 py-1 text-[0.78rem] text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
             >
               <Icone className="size-3 flex-none text-ink-3" aria-hidden />
-              {l.nom}
+              {lien.nom}
             </Link>
           </li>
         )),
@@ -93,6 +98,12 @@ function Ressources({ activite }: { activite: Activite }) {
 }
 
 export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[phase]">) {
+  const l = await langue();
+  const { getPhase, phases } = phasesDe(l);
+  const { getFicheSavoir, getTemplate, skills } = contenuDe(l);
+  const { QUESTIONS_CLIENT } = questionsClientDe(l);
+  const { ancrePhaseRaci } = raciDe(l);
+  const { FILS } = referentiels(l);
   const p = getPhase((await params).phase);
   if (!p) notFound();
 
@@ -106,14 +117,14 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
     .sort((a, b) => a.phases.length - b.phases.length);
 
   const sommaire = [
-    ["objectifs", "Objectifs"],
-    ["activites", "Activités"],
-    ["questions-client", "Questions à poser au client"],
-    ["livrables", "Livrables"],
-    ["jalon", `Jalon ${p.jalon.code}`],
-    ["fils", "Fils transverses"],
-    ["pieges", "Pièges et parades"],
-    ["roles", "Rôles"],
+    ["objectifs", tr(l, "Objectifs", "Objectives")],
+    ["activites", tr(l, "Activités", "Activities")],
+    ["questions-client", tr(l, "Questions à poser au client", "Questions to ask the client")],
+    ["livrables", tr(l, "Livrables", "Deliverables")],
+    ["jalon", tr(l, `Jalon ${p.jalon.code}`, `Gate ${p.jalon.code}`)],
+    ["fils", tr(l, "Fils transverses", "Cross-cutting threads")],
+    ["pieges", tr(l, "Pièges et parades", "Pitfalls and countermeasures")],
+    ["roles", tr(l, "Rôles", "Roles")],
   ];
 
   return (
@@ -122,13 +133,19 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         <>
           <div className="flex flex-col items-start gap-2">
             <Link href="/missions/active" className={classesBouton("primaire", "sm")}>
-              Travailler cette phase dans ma mission
+              {tr(l, "Travailler cette phase dans ma mission", "Work on this phase in my mission")}
             </Link>
             <BoutonCopilote
-              brouillon={`Je suis en phase « ${p.nom} ». Compte tenu de ma mission, par quoi dois-je commencer cette semaine ? `}
-            />
+              brouillon={tr(
+                l,
+                `Je suis en phase « ${p.nom} ». Compte tenu de ma mission, par quoi dois-je commencer cette semaine ? `,
+                `I am in the “${p.nom}” phase. Given my mission, what should I start with this week? `,
+              )}
+            >
+              {tr(l, "Demander au copilote", "Ask the copilot")}
+            </BoutonCopilote>
           </div>
-          <BlocRail titre="Sur cette page">
+          <BlocRail titre={tr(l, "Sur cette page", "On this page")}>
             <ul className="flex flex-col border-l border-line">
               {sommaire.map(([id, nom]) => (
                 <li key={id}>
@@ -143,12 +160,12 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
             </ul>
           </BlocRail>
           {skillsLies.length > 0 && (
-            <BlocRail titre="Skills IA de la phase">
+            <BlocRail titre={tr(l, "Skills IA de la phase", "AI skills for this phase")}>
               <ListeLiens section="skills" elements={skillsLies} />
             </BlocRail>
           )}
           {savoirLie.length > 0 && (
-            <BlocRail titre="Savoir terrain">
+            <BlocRail titre={tr(l, "Savoir terrain", "Field knowledge")}>
               <ListeLiens section="savoir" elements={savoirLie} />
             </BlocRail>
           )}
@@ -156,16 +173,16 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
       }
     >
       <EnTetePage
-        fil={[{ href: "/methode", nom: "Parcours AI-Native" }]}
+        fil={[{ href: "/methode", nom: tr(l, "Parcours AI-Native", "AI-Native Journey") }]}
         surtitre={`Phase ${p.numero} · ${p.temps}`}
         titre={`${p.nom} — ${p.promesse.toLowerCase()}`}
         chapo={p.resume}
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          <Pastille>Durée type : {p.duree}</Pastille>
+          <Pastille>{tr(l, "Durée type : ", "Typical duration: ")}{p.duree}</Pastille>
           <Pastille ton="accent">
             <Flag className="size-3" aria-hidden />
-            Jalon {p.jalon.code} · {p.jalon.nom}
+            {tr(l, "Jalon", "Gate")} {p.jalon.code} · {p.jalon.nom}
           </Pastille>
         </div>
       </EnTetePage>
@@ -174,7 +191,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         <Carte className="p-5">
           <h2 className="mb-3 flex items-center gap-2 text-[0.95rem] font-semibold text-ink">
             <Target className="size-4 text-accent" aria-hidden />
-            Objectifs
+            {tr(l, "Objectifs", "Objectives")}
           </h2>
           <ul className="flex flex-col gap-2.5">
             {p.objectifs.map((o) => (
@@ -188,7 +205,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         <Carte className="p-5">
           <h2 className="mb-3 flex items-center gap-2 text-[0.95rem] font-semibold text-ink">
             <CircleHelp className="size-4 text-accent" aria-hidden />
-            Questions auxquelles répondre
+            {tr(l, "Questions auxquelles répondre", "Questions to answer")}
           </h2>
           <ul className="flex flex-col gap-2.5">
             {p.questions.map((q) => (
@@ -201,7 +218,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </Carte>
       </div>
 
-      <Section id="activites" titre="Activités">
+      <Section id="activites" titre={tr(l, "Activités", "Activities")}>
         <ol className="flex flex-col gap-3">
           {p.activites.map((a, i) => (
             <li key={a.id}>
@@ -215,10 +232,10 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
                   <p className="mt-2 flex gap-2 text-[0.86rem] leading-relaxed text-ink">
                     <CircleCheck className="mt-[0.2rem] size-3.5 flex-none text-good-ink" aria-hidden />
                     <span>
-                      <span className="font-medium">Résultat :</span> {a.resultat}
+                      <span className="font-medium">{tr(l, "Résultat :", "Outcome:")}</span> {a.resultat}
                     </span>
                   </p>
-                  <Ressources activite={a} />
+                  <Ressources activite={a} l={l} />
                 </div>
               </Carte>
             </li>
@@ -226,9 +243,13 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </ol>
       </Section>
 
-      <Section id="questions-client" titre="Questions à poser au client">
+      <Section id="questions-client" titre={tr(l, "Questions à poser au client", "Questions to ask the client")}>
         <p className="-mt-2 mb-4 max-w-3xl text-[0.88rem] leading-relaxed text-ink-2">
-          Formulées telles qu&apos;on les pose, pour faire émerger des faits : un cas, un chiffre, un nom, une date.
+          {tr(
+            l,
+            "Formulées telles qu'on les pose, pour faire émerger des faits : un cas, un chiffre, un nom, une date.",
+            "Worded the way you ask them, to bring out facts: a case, a figure, a name, a date.",
+          )}
         </p>
         <div className="grid gap-3 md:grid-cols-2">
           {QUESTIONS_CLIENT[p.id].map((g) => (
@@ -248,22 +269,22 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </div>
       </Section>
 
-      <Section id="livrables" titre="Livrables">
+      <Section id="livrables" titre={tr(l, "Livrables", "Deliverables")}>
         <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-          {p.livrables.map((l) => {
-            const template = l.template ? getTemplate(l.template) : undefined;
+          {p.livrables.map((lv) => {
+            const template = lv.template ? getTemplate(lv.template) : undefined;
             return (
               <div
-                key={l.titre}
+                key={lv.titre}
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-b-0"
               >
                 <FileText className="size-4 flex-none text-ink-3" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.92rem] font-medium text-ink">{l.titre}</p>
-                  <p className="text-[0.82rem] text-ink-2">{l.description}</p>
+                  <p className="text-[0.92rem] font-medium text-ink">{lv.titre}</p>
+                  <p className="text-[0.82rem] text-ink-2">{lv.description}</p>
                 </div>
-                <Pastille ton={l.obligatoire ? "plein" : "neutre"}>
-                  {l.obligatoire ? "Exigé au jalon" : "Recommandé"}
+                <Pastille ton={lv.obligatoire ? "plein" : "neutre"}>
+                  {lv.obligatoire ? tr(l, "Exigé au jalon", "Required at the gate") : tr(l, "Recommandé", "Recommended")}
                 </Pastille>
                 {template && (
                   <Link
@@ -280,16 +301,16 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </div>
       </Section>
 
-      <Section id="jalon" titre={`Jalon ${p.jalon.code} — ${p.jalon.nom}`}>
+      <Section id="jalon" titre={`${tr(l, "Jalon", "Gate")} ${p.jalon.code} — ${p.jalon.nom}`}>
         <Carte className="overflow-hidden">
           <p className="titre-editorial border-b border-line bg-surface-2 px-5 py-4 text-[1.15rem] leading-snug text-ink">
-            « {p.jalon.question} »
+            {tr(l, "« ", "“")}{p.jalon.question}{tr(l, " »", "”")}
           </p>
           <div className="grid md:grid-cols-2">
             <div className="p-5">
               <h3 className="mb-3 flex items-center gap-2 text-[0.85rem] font-semibold text-good-ink">
                 <CircleCheck className="size-4" aria-hidden />
-                On passe à la suite si
+                {tr(l, "On passe à la suite si", "We move on if")}
               </h3>
               <ul className="flex flex-col gap-2">
                 {p.jalon.criteres.map((c) => (
@@ -303,7 +324,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
             <div className="border-t border-line p-5 md:border-t-0 md:border-l">
               <h3 className="mb-3 flex items-center gap-2 text-[0.85rem] font-semibold text-critical-ink">
                 <OctagonX className="size-4" aria-hidden />
-                On s&apos;arrête ou on réoriente si
+                {tr(l, "On s'arrête ou on réoriente si", "We stop or change course if")}
               </h3>
               <ul className="flex flex-col gap-2">
                 {p.jalon.arret.map((c) => (
@@ -318,7 +339,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </Carte>
       </Section>
 
-      <Section id="fils" titre="Fils transverses dans cette phase">
+      <Section id="fils" titre={tr(l, "Fils transverses dans cette phase", "Cross-cutting threads in this phase")}>
         <div className="grid gap-3 md:grid-cols-3">
           {(Object.keys(FILS) as FilId[]).map((fil) => (
             <Carte key={fil} className="p-4">
@@ -329,7 +350,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </div>
       </Section>
 
-      <Section id="pieges" titre="Pièges et parades">
+      <Section id="pieges" titre={tr(l, "Pièges et parades", "Pitfalls and countermeasures")}>
         <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
           {p.pieges.map((x) => (
             <div key={x.titre} className="grid gap-x-6 gap-y-1 border-b border-line px-4 py-3.5 last:border-b-0 md:grid-cols-[2fr_3fr]">
@@ -348,7 +369,7 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
         </ul>
       </Section>
 
-      <Section id="roles" titre="Qui fait quoi">
+      <Section id="roles" titre={tr(l, "Qui fait quoi", "Who does what")}>
         <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
           {p.roles.map((r) => (
             <div key={r.role} className="border-t border-line pt-3">
@@ -362,14 +383,14 @@ export default async function PagePhase({ params }: PageProps<"/[lang]/methode/[
             href={`/raci#${ancrePhaseRaci(p.id)}`}
             className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
           >
-            Qui fait quoi dans le binôme Design · Build
+            {tr(l, "Qui fait quoi dans le binôme Design · Build", "Who does what in the FDE Design · Build pair")}
             <ArrowRight className="size-3" aria-hidden />
-          </Link>{" "}
-          : la matrice RACI de cette phase, activité par activité.
+          </Link>
+          {tr(l, " : la matrice RACI de cette phase, activité par activité.", ": the RACI matrix for this phase, activity by activity.")}
         </p>
       </Section>
 
-      <nav className="hors-impression mt-14 grid gap-3 border-t border-line pt-6 sm:grid-cols-2" aria-label="Phases voisines">
+      <nav className="hors-impression mt-14 grid gap-3 border-t border-line pt-6 sm:grid-cols-2" aria-label={tr(l, "Phases voisines", "Adjacent phases")}>
         {precedente ? (
           <Link href={`/methode/${precedente.id}`} className="group rounded-xl border border-line p-4 hover:border-line-strong">
             <span className="flex items-center gap-1.5 text-[0.75rem] text-ink-3">

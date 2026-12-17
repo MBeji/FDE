@@ -3,27 +3,42 @@ import Link from "@/components/Lien";
 import { ArrowRight, BookMarked } from "lucide-react";
 import { CarteParcours } from "@/components/Parcours";
 import { Carte, EnTetePage, TitreSection } from "@/components/ui";
-import { CONVICTIONS, PHASE_IDS, PHASES_RESUME } from "@/data/referentiels";
+import { referentiels } from "@/data/i18n/referentiels";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
 import { cn } from "@/lib/cn";
-import { FORMATS_MISSION } from "@/lib/missions-modele";
+import { formatsMissionDe } from "@/lib/definitions";
 
-export const metadata: Metadata = { title: "Parcours AI-Native" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tr(await langue(), "Parcours AI-Native", "AI-Native Journey") };
+}
 
-export default function PageMethode() {
+export default async function PageMethode() {
+  const l = await langue();
+  const { CONVICTIONS, PHASE_IDS, PHASES_RESUME } = referentiels(l);
+  const FORMATS_MISSION = formatsMissionDe(l);
   return (
     <>
       <EnTetePage
-        surtitre="La méthode"
-        titre="Le Parcours AI-Native"
-        chapo="Huit phases pour conduire un client du problème métier à une organisation qui opère ses propres agents. Chaque phase a ses activités, ses livrables, et un jalon qui dit à quelles conditions on continue, et à quels signaux on s'arrête."
+        surtitre={tr(l, "La méthode", "The method")}
+        titre={tr(l, "Le Parcours AI-Native", "The AI-Native Journey")}
+        chapo={tr(
+          l,
+          "Huit phases pour conduire un client du problème métier à une organisation qui opère ses propres agents. Chaque phase a ses activités, ses livrables, et un jalon qui dit à quelles conditions on continue, et à quels signaux on s'arrête.",
+          "Eight phases to take a client from a business problem to an organisation that runs its own agents. Each phase has its activities, its deliverables, and a gate that says on what conditions we continue, and on what signals we stop.",
+        )}
       />
 
       <CarteParcours />
 
       <section className="mt-14">
         <TitreSection
-          titre="Huit convictions"
-          description="Ce qui distingue notre façon de faire. Elles tranchent quand la méthode ne dit rien."
+          titre={tr(l, "Huit convictions", "Eight convictions")}
+          description={tr(
+            l,
+            "Ce qui distingue notre façon de faire. Elles tranchent quand la méthode ne dit rien.",
+            "What sets our way of working apart. They decide when the method is silent.",
+          )}
         />
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CONVICTIONS.map((c, i) => (
@@ -40,9 +55,13 @@ export default function PageMethode() {
 
       <section className="mt-14">
         <TitreSection
-          titre="Cinq formats de mission"
-          description="Toutes les missions ne parcourent pas les huit phases. Le format fixe celles qui sont dans le mandat."
-          action={{ href: "/missions", nom: "Créer une mission" }}
+          titre={tr(l, "Cinq formats de mission", "Five mission formats")}
+          description={tr(
+            l,
+            "Toutes les missions ne parcourent pas les huit phases. Le format fixe celles qui sont dans le mandat.",
+            "Not every mission goes through all eight phases. The format sets which ones are in the mandate.",
+          )}
+          action={{ href: "/missions", nom: tr(l, "Créer une mission", "Create a mission") }}
         />
         <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
           {Object.entries(FORMATS_MISSION).map(([id, f]) => (
@@ -55,7 +74,7 @@ export default function PageMethode() {
                 <p className="text-[0.78rem] text-ink-3">{f.duree}</p>
               </div>
               <p className="text-[0.86rem] leading-relaxed text-ink-2">{f.description}</p>
-              <ol className="flex gap-1" aria-label={`Phases couvertes : ${f.phases.map((p) => PHASES_RESUME[p].nom).join(", ")}`}>
+              <ol className="flex gap-1" aria-label={`${tr(l, "Phases couvertes : ", "Phases covered: ")}${f.phases.map((p) => PHASES_RESUME[p].nom).join(", ")}`}>
                 {PHASE_IDS.map((p) => {
                   const couverte = f.phases.includes(p);
                   return (
@@ -83,10 +102,15 @@ export default function PageMethode() {
       >
         <BookMarked className="size-8 flex-none opacity-70" aria-hidden />
         <div className="flex-1">
-          <p className="titre-editorial text-[1.35rem]">Voir la méthode à l&apos;œuvre : la mission Voxalis</p>
+          <p className="titre-editorial text-[1.35rem]">
+            {tr(l, "Voir la méthode à l'œuvre : la mission Voxalis", "See the method at work: the Voxalis mission")}
+          </p>
           <p className="mt-1 text-[0.9rem] leading-relaxed opacity-75">
-            Une mission complète racontée de bout en bout, de la reformulation du problème à la mesure
-            de la valeur. Tous les exemples de livrables du portail en sont tirés.
+            {tr(
+              l,
+              "Une mission complète racontée de bout en bout, de la reformulation du problème à la mesure de la valeur. Tous les exemples de livrables du portail en sont tirés.",
+              "A complete mission told end to end, from reframing the problem to measuring the value. Every deliverable example on the portal is taken from it.",
+            )}
           </p>
         </div>
         <ArrowRight className="size-5 flex-none transition-transform group-hover:translate-x-1" aria-hidden />
