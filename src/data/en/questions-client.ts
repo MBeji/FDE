@@ -237,7 +237,7 @@ export const QUESTIONS_CLIENT: typeof FR.QUESTIONS_CLIENT = {
         "The acceptance thresholds and the rule for widening autonomy.",
       questions: [
         "What error rate, on what type of case, would make the solution unacceptable?",
-        "Who will sign off the move from human approval to supervised autonomy for each action, and on what evidence?",
+        "Who will sign off the move from human approval to bounded autonomy for each action, and on what evidence?",
       ],
     },
     {
