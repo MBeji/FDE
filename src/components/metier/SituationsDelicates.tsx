@@ -6,7 +6,9 @@ import { AlertTriangle, ChevronDown, Clock, MessageSquareQuote, Search, XCircle 
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { SectionMetier } from "@/components/metier/commun";
 import { Bouton, CLASSES_SAISIE, Vide } from "@/components/ui";
-import { SITUATIONS, situationEnMarkdown, type SituationDelicate } from "@/data/metier";
+import { metier } from "@/data/i18n/metier";
+import type { SituationDelicate } from "@/data/metier";
+import { useLangue, useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { creerStock, useStock } from "@/lib/stockage";
 
@@ -28,7 +30,11 @@ function texteRecherche(s: SituationDelicate) {
   );
 }
 
-const INDEX = SITUATIONS.map((s) => ({ s, texte: texteRecherche(s) }));
+/** Titres des guides cités, dans la langue de la page (fournis par la page serveur). */
+export interface TitresGuidesSituations {
+  redresser: string;
+  resistances: string;
+}
 
 function Fiche({
   s,
@@ -39,6 +45,8 @@ function Fiche({
   ouverte: boolean;
   onBasculer: () => void;
 }) {
+  const t = useT();
+  const { situationEnMarkdown } = metier(useLangue());
   const idPanneau = `situation-${s.id}`;
   return (
     <li className="rounded-xl border border-line bg-surface shadow-card">
@@ -65,7 +73,7 @@ function Fiche({
           <div>
             <p className="flex items-center gap-1.5 text-[0.75rem] font-semibold tracking-wide text-warning-ink uppercase">
               <AlertTriangle className="size-3.5" aria-hidden />
-              Ce qui se joue
+              {t("Ce qui se joue", "What is at stake")}
             </p>
             <p className="mt-1 text-[0.88rem] leading-relaxed text-ink">{s.enjeu}</p>
           </div>
@@ -73,7 +81,7 @@ function Fiche({
             <div>
               <p className="flex items-center gap-1.5 text-[0.75rem] font-semibold tracking-wide text-ink-3 uppercase">
                 <Clock className="size-3.5" aria-hidden />
-                Dans les 48 heures
+                {t("Dans les 48 heures", "Within 48 hours")}
               </p>
               <ol className="mt-1.5 space-y-1.5">
                 {s.actions48h.map((a, i) => (
@@ -90,14 +98,14 @@ function Fiche({
               <figure className="rounded-lg border border-accent-line bg-accent-soft p-3">
                 <figcaption className="flex items-center gap-1.5 text-[0.75rem] font-semibold tracking-wide text-accent uppercase">
                   <MessageSquareQuote className="size-3.5" aria-hidden />
-                  À dire
+                  {t("À dire", "What to say")}
                 </figcaption>
                 <blockquote className="mt-1 text-[0.88rem] leading-relaxed text-ink">{s.formulation}</blockquote>
               </figure>
               <div className="rounded-lg bg-critical-soft p-3">
                 <p className="flex items-center gap-1.5 text-[0.75rem] font-semibold tracking-wide text-critical-ink uppercase">
                   <XCircle className="size-3.5" aria-hidden />
-                  À éviter
+                  {t("À éviter", "What to avoid")}
                 </p>
                 <ul className="mt-1 space-y-1">
                   {s.eviter.map((e) => (
@@ -111,14 +119,14 @@ function Fiche({
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
             <div className="flex flex-wrap gap-x-3 gap-y-1">
-              <span className="text-[0.75rem] font-medium text-ink-3">À ouvrir</span>
+              <span className="text-[0.75rem] font-medium text-ink-3">{t("À ouvrir", "To open")}</span>
               {s.ressources.map((r) => (
                 <Link key={r.href} href={r.href} className="text-[0.82rem] font-medium text-accent hover:underline">
                   {r.libelle}
                 </Link>
               ))}
             </div>
-            <BoutonCopier texte={situationEnMarkdown(s)} libelle="Copier la fiche" />
+            <BoutonCopier texte={situationEnMarkdown(s)} libelle={t("Copier la fiche", "Copy the card")} />
           </div>
         </div>
       )}
@@ -126,14 +134,18 @@ function Fiche({
   );
 }
 
-export function SituationsDelicates() {
+export function SituationsDelicates({ guides }: { guides: TitresGuidesSituations }) {
+  const t = useT();
+  const langue = useLangue();
+  const { SITUATIONS } = metier(langue);
   const [etat, setEtat] = useStock(stockSituations);
   const { recherche, ouvertes } = etat;
 
+  const index = useMemo(() => SITUATIONS.map((s) => ({ s, texte: texteRecherche(s) })), [SITUATIONS]);
   const visibles = useMemo(() => {
     const termes = normaliser(recherche).split(/\s+/).filter(Boolean);
-    return INDEX.filter(({ texte }) => termes.every((t) => texte.includes(t))).map(({ s }) => s);
-  }, [recherche]);
+    return index.filter(({ texte }) => termes.every((m) => texte.includes(m))).map(({ s }) => s);
+  }, [recherche, index]);
 
   const basculer = (id: string) =>
     setEtat((p) => ({
@@ -146,18 +158,20 @@ export function SituationsDelicates() {
   return (
     <SectionMetier
       id="situations"
-      surtitre="5 · Fiches réflexes"
-      titre="Situations délicates"
+      surtitre={t("5 · Fiches réflexes", "5 · Playbook cards")}
+      titre={t("Situations délicates", "Tricky situations")}
       description={
         <>
-          Dix situations que tout FDE rencontre. Pour chacune : ce qui se joue, quoi faire dans les 48 heures, une
-          formulation prête à dire et ce qu&apos;il faut éviter. Pour une mission déjà en difficulté, ouvrez{" "}
+          {t(
+            "Dix situations que tout FDE rencontre. Pour chacune : ce qui se joue, quoi faire dans les 48 heures, une formulation prête à dire et ce qu'il faut éviter. Pour une mission déjà en difficulté, ouvrez ",
+            "Ten situations every FDE runs into. For each one: what is at stake, what to do within 48 hours, ready-to-use wording and what to avoid. For a mission already in trouble, open ",
+          )}
           <Link href="/guides/redresser-mission" className="text-accent hover:underline">
-            Redresser une mission
+            {guides.redresser}
           </Link>
-          ; pour les réticences du terrain,{" "}
+          {t("; pour les réticences du terrain, ", "; for reluctance on the ground, ")}
           <Link href="/guides/gerer-resistances" className="text-accent hover:underline">
-            Gérer les résistances
+            {guides.resistances}
           </Link>
           .
         </>
@@ -165,14 +179,14 @@ export function SituationsDelicates() {
     >
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1.5">
-          <span className="text-[0.8rem] font-medium text-ink">Rechercher une situation</span>
+          <span className="text-[0.8rem] font-medium text-ink">{t("Rechercher une situation", "Search for a situation")}</span>
           <span className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
             <input
               type="search"
               value={recherche}
               onChange={(e) => setEtat((p) => ({ ...p, recherche: e.target.value }))}
-              placeholder="Ex. : données, sponsor, incident, chiffres…"
+              placeholder={t("Ex. : données, sponsor, incident, chiffres…", "E.g. data, sponsor, incident, figures…")}
               className={cn(CLASSES_SAISIE, "pl-9")}
             />
           </span>
@@ -189,17 +203,20 @@ export function SituationsDelicates() {
             }))
           }
         >
-          {toutesOuvertes ? "Tout replier" : "Tout déplier"}
+          {toutesOuvertes ? t("Tout replier", "Collapse all") : t("Tout déplier", "Expand all")}
         </Bouton>
       </div>
       <p className="mb-3 text-[0.8rem] text-ink-3" aria-live="polite">
-        {visibles.length} fiche{visibles.length > 1 ? "s" : ""} sur {SITUATIONS.length}
+        {t(
+          `${visibles.length} fiche${visibles.length > 1 ? "s" : ""} sur ${SITUATIONS.length}`,
+          `${visibles.length} card${visibles.length === 1 ? "" : "s"} of ${SITUATIONS.length}`,
+        )}
       </p>
       {visibles.length === 0 ? (
-        <Vide titre="Aucune situation ne correspond">
-          Essayez un autre mot, ou ouvrez le guide{" "}
+        <Vide titre={t("Aucune situation ne correspond", "No situation matches")}>
+          {t("Essayez un autre mot, ou ouvrez le guide ", "Try another word, or open the guide ")}
           <Link href="/guides/redresser-mission" className="text-accent hover:underline">
-            Redresser une mission
+            {guides.redresser}
           </Link>
           .
         </Vide>

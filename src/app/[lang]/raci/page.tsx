@@ -17,42 +17,74 @@ import { ExportRaci } from "@/components/raci/ExportRaci";
 import { CodeRaciPastille } from "@/components/raci/CodeRaci";
 import { MatriceRaci, type PhaseResumee } from "@/components/raci/MatriceRaci";
 import { EnTetePage } from "@/components/ui";
-import { phases } from "@/data/phases";
-import {
-  ARBITRAGES,
-  CONTRAINTES_DISTANCE,
-  CONTRE_TELEPHONE_ARABE,
-  DEFINITION_PRET,
-  DEFINITION_TERMINE,
-  ENGAGEMENTS_COMMUNS,
-  ESCALADE,
-  LEGENDE_RACI,
-  LIGNES_RACI,
-  PRINCIPE_BINOME,
-  RELAIS,
-  RITUELS_BINOME,
-  ROLES_BINOME,
-  ancrePhaseRaci,
-  raciEnMarkdown,
-  type Artefact,
-  type DefinitionRole,
-} from "@/data/raci";
-import { getTemplate } from "@/lib/content";
+import { phasesDe } from "@/data/i18n/phases";
+import { raciDe } from "@/data/i18n/raci";
+import type { Artefact, DefinitionRole } from "@/data/raci";
+import { tr, type Langue } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
+import { contenuDe } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "RACI Design · Build",
-  description:
-    "Qui fait quoi dans le binôme FDE Design (sur site) et FDE Build (à distance), du cadrage à la pérennisation : rôles, matrice RACI, passages de relais, rituels, conformité du travail à distance et arbitrages.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "RACI Design · Build",
+    description: tr(
+      await langue(),
+      "Qui fait quoi dans le binôme FDE Design (sur site) et FDE Build (à distance), du cadrage à la pérennisation : rôles, matrice RACI, passages de relais, rituels, conformité du travail à distance et arbitrages.",
+      "Who does what in the FDE Design (on site) and FDE Build (remote) pair, from framing to sustaining: roles, RACI matrix, handoffs, rituals, remote-work compliance and arbitration.",
+    ),
+  };
+}
 
 const SECTIONS = [
-  { id: "roles", titre: "Les deux rôles", resume: "Mission, présence, compétences" },
-  { id: "matrice", titre: "Matrice RACI", resume: "Activités, livrables et jalons" },
-  { id: "relais", titre: "Passages de relais", resume: "Artefacts, prêt et terminé" },
-  { id: "rituels", titre: "Rituels du binôme", resume: "Synchro, écrit, démo, journal" },
-  { id: "terrain", titre: "Éviter le téléphone arabe", resume: "Le Build au contact du terrain" },
-  { id: "distance", titre: "Travail à distance", resume: "Accès aux données et RGPD" },
-  { id: "arbitrages", titre: "Escalade et arbitrages", resume: "Qui tranche, et comment" },
+  {
+    id: "roles",
+    titre: "Les deux rôles",
+    resume: "Mission, présence, compétences",
+    titreEn: "The two roles",
+    resumeEn: "Mission, presence, skills",
+  },
+  {
+    id: "matrice",
+    titre: "Matrice RACI",
+    resume: "Activités, livrables et jalons",
+    titreEn: "RACI matrix",
+    resumeEn: "Activities, deliverables and gates",
+  },
+  {
+    id: "relais",
+    titre: "Passages de relais",
+    resume: "Artefacts, prêt et terminé",
+    titreEn: "Handoffs",
+    resumeEn: "Artefacts, ready and done",
+  },
+  {
+    id: "rituels",
+    titre: "Rituels du binôme",
+    resume: "Synchro, écrit, démo, journal",
+    titreEn: "Pair rituals",
+    resumeEn: "Sync, writing, demo, log",
+  },
+  {
+    id: "terrain",
+    titre: "Éviter le téléphone arabe",
+    resume: "Le Build au contact du terrain",
+    titreEn: "Avoiding Chinese whispers",
+    resumeEn: "Build in touch with the ground",
+  },
+  {
+    id: "distance",
+    titre: "Travail à distance",
+    resume: "Accès aux données et RGPD",
+    titreEn: "Remote work",
+    resumeEn: "Data access and GDPR",
+  },
+  {
+    id: "arbitrages",
+    titre: "Escalade et arbitrages",
+    resume: "Qui tranche, et comment",
+    titreEn: "Escalation and arbitration",
+    resumeEn: "Who decides, and how",
+  },
 ] as const;
 
 function Section({
@@ -60,18 +92,20 @@ function Section({
   numero,
   titre,
   description,
+  l,
   children,
 }: {
   id: (typeof SECTIONS)[number]["id"];
   numero: number;
   titre: string;
   description?: ReactNode;
+  l: Langue;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`titre-${id}`} className="scroll-mt-24 border-t border-line pt-10">
       <p className="surtitre mb-2">
-        {numero} · {SECTIONS[numero - 1].titre}
+        {numero} · {tr(l, SECTIONS[numero - 1].titre, SECTIONS[numero - 1].titreEn)}
       </p>
       <h2 id={`titre-${id}`} className="text-[1.25rem] leading-snug font-semibold tracking-tight text-ink">
         {titre}
@@ -82,7 +116,7 @@ function Section({
   );
 }
 
-function CarteRole({ role }: { role: DefinitionRole }) {
+function CarteRole({ role, l }: { role: DefinitionRole; l: Langue }) {
   const Icone = role.id === "design" ? BriefcaseBusiness : Cpu;
   const Presence = role.id === "design" ? MapPin : MonitorSmartphone;
   return (
@@ -100,7 +134,7 @@ function CarteRole({ role }: { role: DefinitionRole }) {
           {role.presence.detail}
         </p>
       </div>
-      <p className="mt-4 text-[0.72rem] font-semibold tracking-wide text-ink-3 uppercase">Responsabilités</p>
+      <p className="mt-4 text-[0.72rem] font-semibold tracking-wide text-ink-3 uppercase">{tr(l, "Responsabilités", "Responsibilities")}</p>
       <ul className="mt-1.5 space-y-1.5">
         {role.responsabilites.map((r) => (
           <li key={r} className="flex gap-2 text-[0.87rem] leading-snug text-ink">
@@ -110,7 +144,7 @@ function CarteRole({ role }: { role: DefinitionRole }) {
         ))}
       </ul>
       <p className="mt-4 text-[0.72rem] font-semibold tracking-wide text-ink-3 uppercase">
-        Compétences dominantes · {role.dominante.toLowerCase()}
+        {tr(l, "Compétences dominantes", "Core skills")} · {role.dominante.toLowerCase()}
       </p>
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {role.competences.map((c) => (
@@ -123,14 +157,15 @@ function CarteRole({ role }: { role: DefinitionRole }) {
         href={`/skills?role=${role.id}`}
         className="hors-impression mt-4 inline-flex items-center gap-1 self-start text-[0.84rem] font-medium text-accent hover:underline"
       >
-        Les skills IA du {role.nom}
+        {tr(l, `Les skills IA du ${role.nom}`, `AI skills for the ${role.nom}`)}
         <ArrowRight className="size-3" aria-hidden />
       </Link>
     </article>
   );
 }
 
-function ListeArtefacts({ artefacts }: { artefacts: Artefact[] }) {
+function ListeArtefacts({ artefacts, l }: { artefacts: Artefact[]; l: Langue }) {
+  const { getTemplate } = contenuDe(l);
   return (
     <ul className="space-y-1.5">
       {artefacts.map((a) => {
@@ -171,7 +206,31 @@ function ListeCoches({ titre, elements }: { titre: string; elements: string[] })
   );
 }
 
-export default function PageRaci() {
+export default async function PageRaci() {
+  const l = await langue();
+  const { phases } = phasesDe(l);
+  const {
+    ARBITRAGES,
+    CONTRAINTES_DISTANCE,
+    CONTRE_TELEPHONE_ARABE,
+    DEFINITION_PRET,
+    DEFINITION_TERMINE,
+    ENGAGEMENTS_COMMUNS,
+    ESCALADE,
+    LEGENDE_RACI,
+    LIGNES_RACI,
+    PRINCIPE_BINOME,
+    RELAIS,
+    RITUELS_BINOME,
+    ROLES_BINOME,
+    ancrePhaseRaci,
+    raciEnMarkdown,
+  } = raciDe(l);
+  const checklistSecurite = tr(
+    l,
+    "checklist sécurité et conformité",
+    contenuDe(l).getTemplate("checklist-securite-conformite")?.titre ?? "checklist sécurité et conformité",
+  );
   const phasesResumees: PhaseResumee[] = phases.map((p) => ({
     id: p.id,
     numero: p.numero,
@@ -183,30 +242,41 @@ export default function PageRaci() {
   return (
     <>
       <EnTetePage
-        fil={[{ href: "/metier", nom: "Le métier FDE" }]}
-        surtitre="Le métier"
-        titre="Le binôme FDE Design · FDE Build : qui fait quoi"
-        chapo="Le FDE Design travaille chez le client ; le FDE Build construit à distance, depuis le back-office. Cette page fixe leur répartition, du cadrage à la pérennisation, rattachée aux activités, livrables et jalons du Parcours AI-Native."
+        fil={[{ href: "/metier", nom: tr(l, "Le métier FDE", "The FDE role") }]}
+        surtitre={tr(l, "Le métier", "The role")}
+        titre={tr(l, "Le binôme FDE Design · FDE Build : qui fait quoi", "The FDE Design · FDE Build pair: who does what")}
+        chapo={tr(
+          l,
+          "Le FDE Design travaille chez le client ; le FDE Build construit à distance, depuis le back-office. Cette page fixe leur répartition, du cadrage à la pérennisation, rattachée aux activités, livrables et jalons du Parcours AI-Native.",
+          "The FDE Design works at the client; the FDE Build builds remotely, from the back office. This page sets out how they split the work, from framing to sustaining, tied to the activities, deliverables and gates of the AI-Native Journey.",
+        )}
       >
         <ExportRaci markdown={raciEnMarkdown()} />
       </EnTetePage>
 
       <figure className="mb-8 rounded-xl border border-accent-line bg-accent-soft p-5 sm:p-6">
-        <p className="text-[0.75rem] font-medium tracking-wide text-accent uppercase">Le principe</p>
+        <p className="text-[0.75rem] font-medium tracking-wide text-accent uppercase">{tr(l, "Le principe", "The principle")}</p>
         <blockquote className="titre-editorial mt-2 text-[1.1rem] leading-snug text-ink sm:text-[1.25rem]">
           {PRINCIPE_BINOME}
         </blockquote>
         <figcaption className="mt-3 text-[0.86rem] text-ink-2">
-          C&apos;est la{" "}
+          {tr(l, "C'est la ", "It is the ")}
           <Link href="/metier#role" className="font-medium text-accent hover:underline">
-            double compétence du FDE
-          </Link>{" "}
-          répartie sur deux personnes : chacun porte une moitié en dominante et tient les deux conversations.
+            {tr(l, "double compétence du FDE", "FDE's dual skill set")}
+          </Link>
+          {tr(
+            l,
+            " répartie sur deux personnes : chacun porte une moitié en dominante et tient les deux conversations.",
+            " split across two people: each leads on one half and holds both conversations.",
+          )}
         </figcaption>
       </figure>
 
-      <nav aria-label="Sommaire de la page" className="hors-impression mb-10 rounded-xl border border-line bg-surface p-4 shadow-card">
-        <p className="surtitre mb-3">Sommaire</p>
+      <nav
+        aria-label={tr(l, "Sommaire de la page", "Page contents")}
+        className="hors-impression mb-10 rounded-xl border border-line bg-surface p-4 shadow-card"
+      >
+        <p className="surtitre mb-3">{tr(l, "Sommaire", "Contents")}</p>
         <ol className="grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
           {SECTIONS.map((s, i) => (
             <li key={s.id}>
@@ -215,8 +285,8 @@ export default function PageRaci() {
                   {i + 1}
                 </span>
                 <span>
-                  <span className="block text-[0.9rem] font-semibold text-ink group-hover:text-accent">{s.titre}</span>
-                  <span className="block text-[0.78rem] leading-snug text-ink-3">{s.resume}</span>
+                  <span className="block text-[0.9rem] font-semibold text-ink group-hover:text-accent">{tr(l, s.titre, s.titreEn)}</span>
+                  <span className="block text-[0.78rem] leading-snug text-ink-3">{tr(l, s.resume, s.resumeEn)}</span>
                 </span>
               </a>
             </li>
@@ -228,15 +298,22 @@ export default function PageRaci() {
         <Section
           id="roles"
           numero={1}
-          titre="Deux rôles, un seul résultat"
-          description="Chacun a sa dominante et son lieu de travail ; aucun ne peut réussir la mission sans l'autre."
+          l={l}
+          titre={tr(l, "Deux rôles, un seul résultat", "Two roles, one result")}
+          description={tr(
+            l,
+            "Chacun a sa dominante et son lieu de travail ; aucun ne peut réussir la mission sans l'autre.",
+            "Each has their core strength and their place of work; neither can make the mission succeed without the other.",
+          )}
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <CarteRole role={ROLES_BINOME.design} />
-            <CarteRole role={ROLES_BINOME.build} />
+            <CarteRole role={ROLES_BINOME.design} l={l} />
+            <CarteRole role={ROLES_BINOME.build} l={l} />
           </div>
           <div className="mt-4 rounded-xl border border-line bg-surface-2 p-5">
-            <h3 className="text-[0.98rem] font-semibold text-ink">Ce que le binôme s&apos;engage à tenir ensemble</h3>
+            <h3 className="text-[0.98rem] font-semibold text-ink">
+              {tr(l, "Ce que le binôme s'engage à tenir ensemble", "What the pair commits to upholding together")}
+            </h3>
             <ul className="mt-2 space-y-1.5">
               {ENGAGEMENTS_COMMUNS.map((e) => (
                 <li key={e} className="border-l-2 border-accent-line pl-2.5 text-[0.88rem] leading-snug text-ink">
@@ -250,15 +327,19 @@ export default function PageRaci() {
         <Section
           id="matrice"
           numero={2}
-          titre="La matrice RACI, phase par phase"
+          l={l}
+          titre={tr(l, "La matrice RACI, phase par phase", "The RACI matrix, phase by phase")}
           description={
             <>
-              Chaque ligne est une activité, un livrable ou un jalon du{" "}
+              {tr(l, "Chaque ligne est une activité, un livrable ou un jalon du ", "Each row is an activity, a deliverable or a gate of the ")}
               <Link href="/methode" className="text-accent hover:underline">
-                Parcours AI-Native
+                {tr(l, "Parcours AI-Native", "AI-Native Journey")}
               </Link>
-              . Un seul A par ligne. Aux jalons, la décision appartient au client : la matrice dit ce que chaque membre du
-              binôme prépare et présente.
+              {tr(
+                l,
+                ". Un seul A par ligne. Aux jalons, la décision appartient au client : la matrice dit ce que chaque membre du binôme prépare et présente.",
+                ". Only one A per row. At gates, the decision belongs to the client: the matrix says what each member of the pair prepares and presents.",
+              )}
             </>
           }
         >
@@ -278,10 +359,14 @@ export default function PageRaci() {
           <p className="mb-5 flex gap-2 rounded-lg border border-line bg-surface-2 p-3 text-[0.84rem] leading-snug text-ink-2">
             <Info className="mt-0.5 size-4 flex-none text-accent" aria-hidden />
             <span>
-              <span className="font-semibold text-ink">A/R</span> : répond du résultat et le réalise.{" "}
-              <span className="font-semibold text-ink">Client</span> : le sponsor, le propriétaire du processus, les
-              experts, la DSI ou l&apos;exploitation selon la ligne. Cadre proposé : une mission peut déplacer une ligne,
-              à condition de l&apos;écrire dans la charte de mission.
+              <span className="font-semibold text-ink">A/R</span>
+              {tr(l, " : répond du résultat et le réalise. ", ": accountable for the result and does the work. ")}
+              <span className="font-semibold text-ink">Client</span>
+              {tr(
+                l,
+                " : le sponsor, le propriétaire du processus, les experts, la DSI ou l'exploitation selon la ligne. Cadre proposé : une mission peut déplacer une ligne, à condition de l'écrire dans la charte de mission.",
+                ": the sponsor, the process owner, the experts, the IT department or operations, depending on the row. Proposed framework: a mission can move a row, provided it is written into the mission charter.",
+              )}
             </span>
           </p>
           <MatriceRaci lignes={LIGNES_RACI} phases={phasesResumees} />
@@ -290,12 +375,23 @@ export default function PageRaci() {
         <Section
           id="relais"
           numero={3}
-          titre="Interfaces et passages de relais"
-          description="Ce qui passe d'une moitié du binôme à l'autre à chaque phase, et à quelles conditions un sujet change de mains."
+          l={l}
+          titre={tr(l, "Interfaces et passages de relais", "Interfaces and handoffs")}
+          description={tr(
+            l,
+            "Ce qui passe d'une moitié du binôme à l'autre à chaque phase, et à quelles conditions un sujet change de mains.",
+            "What passes from one half of the pair to the other at each phase, and on what conditions a topic changes hands.",
+          )}
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <ListeCoches titre="Définition de « prêt » : du Design vers le Build" elements={DEFINITION_PRET} />
-            <ListeCoches titre="Définition de « terminé » : du Build vers le Design" elements={DEFINITION_TERMINE} />
+            <ListeCoches
+              titre={tr(l, "Définition de « prêt » : du Design vers le Build", "Definition of “ready”: from Design to Build")}
+              elements={DEFINITION_PRET}
+            />
+            <ListeCoches
+              titre={tr(l, "Définition de « terminé » : du Build vers le Design", "Definition of “done”: from Build to Design")}
+              elements={DEFINITION_TERMINE}
+            />
           </div>
           <ol className="mt-6 space-y-3">
             {RELAIS.map((r) => {
@@ -308,22 +404,22 @@ export default function PageRaci() {
                         Phase {p?.numero} · {p?.nom}
                       </Link>
                     </h3>
-                    <p className="text-[0.8rem] text-ink-3">Au plus tard : {r.quand.charAt(0).toLowerCase() + r.quand.slice(1).replace(/\.$/, "")}</p>
+                    <p className="text-[0.8rem] text-ink-3">{tr(l, "Au plus tard : ", "At the latest: ")}{r.quand.charAt(0).toLowerCase() + r.quand.slice(1).replace(/\.$/, "")}</p>
                   </div>
                   <div className="mt-3 grid gap-4 md:grid-cols-2">
                     <div>
                       <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-wide text-ink-3 uppercase">
                         <ArrowDown className="size-3.5" aria-hidden />
-                        Du Design vers le Build
+                        {tr(l, "Du Design vers le Build", "From Design to Build")}
                       </p>
-                      <ListeArtefacts artefacts={r.versBuild} />
+                      <ListeArtefacts artefacts={r.versBuild} l={l} />
                     </div>
                     <div className="border-t border-line pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-4">
                       <p className="mb-2 flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-wide text-ink-3 uppercase">
                         <ArrowUp className="size-3.5" aria-hidden />
-                        Du Build vers le Design
+                        {tr(l, "Du Build vers le Design", "From Build to Design")}
                       </p>
-                      <ListeArtefacts artefacts={r.versDesign} />
+                      <ListeArtefacts artefacts={r.versDesign} l={l} />
                     </div>
                   </div>
                 </li>
@@ -335,14 +431,19 @@ export default function PageRaci() {
         <Section
           id="rituels"
           numero={4}
-          titre="Les rituels du binôme"
+          l={l}
+          titre={tr(l, "Les rituels du binôme", "The pair's rituals")}
           description={
             <>
-              Ils s&apos;ajoutent aux{" "}
+              {tr(l, "Ils s'ajoutent aux ", "They come on top of the ")}
               <Link href="/metier#pool" className="text-accent hover:underline">
-                rituels du pool
-              </Link>{" "}
-              (point hebdomadaire avec le client, COPIL, revue de pairs) sans les remplacer.
+                {tr(l, "rituels du pool", "pool rituals")}
+              </Link>
+              {tr(
+                l,
+                " (point hebdomadaire avec le client, COPIL, revue de pairs) sans les remplacer.",
+                " (weekly update with the client, steering committee, peer review) without replacing them.",
+              )}
             </>
           }
         >
@@ -362,8 +463,13 @@ export default function PageRaci() {
         <Section
           id="terrain"
           numero={5}
-          titre="Éviter le téléphone arabe"
-          description="Le premier risque du binôme est que le Build construise d'après le récit du Design, et non d'après le terrain. Six pratiques le préviennent."
+          l={l}
+          titre={tr(l, "Éviter le téléphone arabe", "Avoiding Chinese whispers")}
+          description={tr(
+            l,
+            "Le premier risque du binôme est que le Build construise d'après le récit du Design, et non d'après le terrain. Six pratiques le préviennent.",
+            "The pair's first risk is that Build builds from Design's account rather than from the ground. Six practices prevent it.",
+          )}
         >
           <ol className="grid gap-3 md:grid-cols-2">
             {CONTRE_TELEPHONE_ARABE.map((x, i) => (
@@ -381,16 +487,21 @@ export default function PageRaci() {
         <Section
           id="distance"
           numero={6}
-          titre="Travail à distance : accès aux données et conformité"
+          l={l}
+          titre={tr(l, "Travail à distance : accès aux données et conformité", "Remote work: data access and compliance")}
           description={
             <>
-              Travailler à distance sur les données d&apos;un client se prépare au cadrage. Voir aussi les{" "}
+              {tr(
+                l,
+                "Travailler à distance sur les données d'un client se prépare au cadrage. Voir aussi les ",
+                "Working remotely on a client's data is prepared during framing. See also the ",
+              )}
               <Link href="/templates/checklist-securite-conformite" className="text-accent hover:underline">
-                checklist sécurité et conformité
-              </Link>{" "}
-              et les{" "}
+                {checklistSecurite}
+              </Link>
+              {tr(l, " et les ", " and the ")}
               <Link href="/standards" className="text-accent hover:underline">
-                standards d&apos;ingénierie
+                {tr(l, "standards d'ingénierie", "engineering standards")}
               </Link>
               .
             </>
@@ -406,7 +517,7 @@ export default function PageRaci() {
                 <div>
                   <p className="text-[0.87rem] leading-relaxed text-ink">{c.regle}</p>
                   <p className="mt-1.5 text-[0.82rem] leading-snug text-ink-2">
-                    <span className="font-medium text-ink">Contrôle : </span>
+                    <span className="font-medium text-ink">{tr(l, "Contrôle : ", "Check: ")}</span>
                     {c.controle}
                   </p>
                 </div>
@@ -414,16 +525,24 @@ export default function PageRaci() {
             ))}
           </div>
           <p className="mt-3 text-[0.8rem] leading-snug text-ink-3">
-            Ces règles ne remplacent pas l&apos;avis du DPO du client et du juriste du pool, qui restent seuls juges de la base
-            juridique d&apos;un transfert.
+            {tr(
+              l,
+              "Ces règles ne remplacent pas l'avis du DPO du client et du juriste du pool, qui restent seuls juges de la base juridique d'un transfert.",
+              "These rules do not replace the opinion of the client's DPO and the pool's legal counsel, who remain the sole judges of the legal basis for a transfer.",
+            )}
           </p>
         </Section>
 
         <Section
           id="arbitrages"
           numero={7}
-          titre="Escalade et arbitrages"
-          description="Chacun tranche dans sa colonne ; un désaccord qui touche les deux monte, vite et par écrit."
+          l={l}
+          titre={tr(l, "Escalade et arbitrages", "Escalation and arbitration")}
+          description={tr(
+            l,
+            "Chacun tranche dans sa colonne ; un désaccord qui touche les deux monte, vite et par écrit.",
+            "Each decides in their own column; a disagreement that affects both goes up, quickly and in writing.",
+          )}
         >
           <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
             {ARBITRAGES.map((a) => (
@@ -446,9 +565,9 @@ export default function PageRaci() {
             ))}
           </ol>
           <p className="hors-impression mt-5 text-[0.86rem] text-ink-2">
-            Pour les tensions avec le client lui-même, voir les{" "}
+            {tr(l, "Pour les tensions avec le client lui-même, voir les ", "For tension with the client itself, see the ")}
             <Link href="/metier#situations" className="font-medium text-accent hover:underline">
-              fiches réflexes des situations délicates
+              {tr(l, "fiches réflexes des situations délicates", "playbook cards for tricky situations")}
             </Link>
             .
           </p>

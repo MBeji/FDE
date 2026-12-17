@@ -4,82 +4,174 @@ import { ResumeMission } from "@/components/missions/ResumeMission";
 import { CarteParcours } from "@/components/Parcours";
 import { BlocSituations } from "@/components/situations/BlocSituations";
 import { CarteLien, Pastille, TitreSection, classesBouton } from "@/components/ui";
-import { casUsage } from "@/data/cas-usage";
-import { OUTILS, PHASES_RESUME } from "@/data/referentiels";
-import { TOUS_LES_STANDARDS } from "@/data/standards";
-import { getFramework, getGuide, statistiques } from "@/lib/content";
-import { definitionsPhases } from "@/lib/definitions";
+import { casUsage } from "@/data/i18n/cas-usage";
+import { referentiels } from "@/data/i18n/referentiels";
+import { standards } from "@/data/i18n/standards";
+import { tr, type Langue } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
+import { contenuDe } from "@/lib/content";
+import { definitionsPhasesDe, formatsMissionDe } from "@/lib/definitions";
+import type { FormatMissionId } from "@/lib/missions-modele";
 import { ICONES_OUTILS } from "@/lib/navigation";
 
-const METIER = [
-  {
-    href: "/metier",
-    titre: "Rôle et charte FDE",
-    resume: "Le rôle face aux autres métiers, les douze engagements de la charte, les règles du pool et dix fiches réflexes pour les situations délicates.",
-    etiquette: "Posture",
-  },
-  {
-    href: "/onboarding",
-    titre: "Parcours d'onboarding",
-    resume: "Cinq étapes, de la découverte du métier à la première mission en autonomie, avec exercices, plan 30/60/90 et mentorat.",
-    etiquette: "Intégration",
-  },
-  {
-    href: "/competences",
-    titre: "Référentiel de compétences",
-    resume: "Dix-huit compétences sur quatre niveaux, une auto-évaluation et une grille de préparation à l'intervention chez un client.",
-    etiquette: "Progression",
-  },
-  {
-    href: "/standards",
-    titre: "Standards d'ingénierie",
-    resume: "Ce qui est obligatoire, recommandé ou contextuel sur dix domaines, utilisable comme grille de revue avant chaque jalon technique.",
-    etiquette: "Exigence",
-  },
-];
+function metier(l: Langue) {
+  return [
+    {
+      href: "/metier",
+      titre: tr(l, "Rôle et charte FDE", "FDE role and charter"),
+      resume: tr(
+        l,
+        "Le rôle face aux autres métiers, les douze engagements de la charte, les règles du pool et dix fiches réflexes pour les situations délicates.",
+        "The role compared with other jobs, the twelve commitments of the charter, the pool rules and ten playbook cards for tricky situations.",
+      ),
+      etiquette: tr(l, "Posture", "Stance"),
+    },
+    {
+      href: "/onboarding",
+      titre: tr(l, "Parcours d'onboarding", "Onboarding path"),
+      resume: tr(
+        l,
+        "Cinq étapes, de la découverte du métier à la première mission en autonomie, avec exercices, plan 30/60/90 et mentorat.",
+        "Five steps, from discovering the role to a first mission on your own, with exercises, a 30/60/90 plan and mentoring.",
+      ),
+      etiquette: tr(l, "Intégration", "Induction"),
+    },
+    {
+      href: "/competences",
+      titre: tr(l, "Référentiel de compétences", "Skills matrix"),
+      resume: tr(
+        l,
+        "Dix-huit compétences sur quatre niveaux, une auto-évaluation et une grille de préparation à l'intervention chez un client.",
+        "Eighteen skills on four levels, a self-assessment and a readiness grid for working on site with a client.",
+      ),
+      etiquette: tr(l, "Progression", "Progression"),
+    },
+    {
+      href: "/standards",
+      titre: tr(l, "Standards d'ingénierie", "Engineering standards"),
+      resume: tr(
+        l,
+        "Ce qui est obligatoire, recommandé ou contextuel sur dix domaines, utilisable comme grille de revue avant chaque jalon technique.",
+        "What is mandatory, recommended or contextual across ten domains, usable as a review grid before each technical gate.",
+      ),
+      etiquette: tr(l, "Exigence", "Requirements"),
+    },
+  ];
+}
 
-const DEMARRER = [
-  { href: "/guides/cas-fil-rouge", repli: "Cas fil rouge : la mission Voxalis", etiquette: "À lire en premier" },
-  { href: "/guides/posture-fde", repli: "La posture du FDE", etiquette: "Le métier" },
-  { href: "/guides/premiers-jours", repli: "Réussir les dix premiers jours", etiquette: "En mission" },
-  { href: "/frameworks/faut-il-un-agent", repli: "Faut-il un agent ?", etiquette: "Le réflexe" },
-];
+function demarrer(l: Langue) {
+  return [
+    {
+      href: "/guides/cas-fil-rouge",
+      repli: "Cas fil rouge : la mission Voxalis",
+      etiquette: tr(l, "À lire en premier", "Read first"),
+    },
+    { href: "/guides/posture-fde", repli: "La posture du FDE", etiquette: tr(l, "Le métier", "The role") },
+    {
+      href: "/guides/premiers-jours",
+      repli: "Réussir les dix premiers jours",
+      etiquette: tr(l, "En mission", "On a mission"),
+    },
+    {
+      href: "/frameworks/faut-il-un-agent",
+      repli: "Faut-il un agent ?",
+      etiquette: tr(l, "Le réflexe", "The reflex"),
+    },
+  ];
+}
 
-export default function Accueil() {
+export default async function Accueil() {
+  const l = await langue();
+  const { getFramework, getGuide, statistiques } = contenuDe(l);
+  const { OUTILS, PHASES_RESUME } = referentiels(l);
+  const { TOUS_LES_STANDARDS } = standards(l);
+  const formats = formatsMissionDe(l);
+  const nomsFormats = Object.fromEntries(
+    (Object.keys(formats) as FormatMissionId[]).map((id) => [id, formats[id].nom]),
+  ) as Record<FormatMissionId, string>;
   const bibliotheque = [
-    { href: "/frameworks", nom: "Frameworks", nombre: statistiques.frameworks, texte: "Du problème à l'agent en production" },
-    { href: "/templates", nom: "Templates", nombre: statistiques.templates, texte: "Vierges et remplis sur le cas fil rouge" },
-    { href: "/guides", nom: "Guides pratiques", nombre: statistiques.guides, texte: "Les gestes du métier, pas à pas" },
-    { href: "/cas-usage", nom: "Cas d'usage", nombre: casUsage.length, texte: "Par secteur et par fonction" },
-    { href: "/savoir", nom: "Fiches de savoir", nombre: statistiques.savoir, texte: "Patterns, anti-patterns, REX" },
-    { href: "/standards", nom: "Standards d'ingénierie", nombre: TOUS_LES_STANDARDS.length, texte: "Obligatoires, recommandés, contextuels" },
-    { href: "/skills", nom: "Skills IA", nombre: statistiques.skills, texte: "De l'avant-vente à l'exploitation, pour les agents" },
-    { href: "/skills/workflows", nom: "Workflows agentiques", nombre: statistiques.workflows, texte: "Des skills enchaînés, contrôles humains compris" },
+    {
+      href: "/frameworks",
+      nom: "Frameworks",
+      nombre: statistiques.frameworks,
+      texte: tr(l, "Du problème à l'agent en production", "From the problem to the agent in production"),
+    },
+    {
+      href: "/templates",
+      nom: "Templates",
+      nombre: statistiques.templates,
+      texte: tr(l, "Vierges et remplis sur le cas fil rouge", "Blank and filled in on the running case"),
+    },
+    {
+      href: "/guides",
+      nom: tr(l, "Guides pratiques", "Practical guides"),
+      nombre: statistiques.guides,
+      texte: tr(l, "Les gestes du métier, pas à pas", "The moves of the job, step by step"),
+    },
+    {
+      href: "/cas-usage",
+      nom: tr(l, "Cas d'usage", "Use cases"),
+      nombre: casUsage(l).casUsage.length,
+      texte: tr(l, "Par secteur et par fonction", "By sector and by function"),
+    },
+    {
+      href: "/savoir",
+      nom: tr(l, "Fiches de savoir", "Field knowledge"),
+      nombre: statistiques.savoir,
+      texte: tr(l, "Patterns, anti-patterns, REX", "Patterns, anti-patterns, lessons learned"),
+    },
+    {
+      href: "/standards",
+      nom: tr(l, "Standards d'ingénierie", "Engineering standards"),
+      nombre: TOUS_LES_STANDARDS.length,
+      texte: tr(l, "Obligatoires, recommandés, contextuels", "Mandatory, recommended, contextual"),
+    },
+    {
+      href: "/skills",
+      nom: tr(l, "Skills IA", "AI skills"),
+      nombre: statistiques.skills,
+      texte: tr(l, "De l'avant-vente à l'exploitation, pour les agents", "From pre-sales to operations, for agents"),
+    },
+    {
+      href: "/skills/workflows",
+      nom: tr(l, "Workflows agentiques", "Agentic workflows"),
+      nombre: statistiques.workflows,
+      texte: tr(l, "Des skills enchaînés, contrôles humains compris", "Chained skills, human checks included"),
+    },
   ];
 
   return (
     <>
       <section className="mb-10">
-        <p className="surtitre mb-3">L&apos;environnement de travail des Forward Deployed Engineers</p>
+        <p className="surtitre mb-3">
+          {tr(l, "L'environnement de travail des Forward Deployed Engineers", "The workspace of Forward Deployed Engineers")}
+        </p>
         <h1 className="titre-editorial max-w-4xl text-[2.3rem] leading-[1.08] text-balance text-ink sm:text-[3.2rem]">
-          Du problème métier à l&apos;organisation qui opère ses propres agents.
+          {tr(
+            l,
+            "Du problème métier à l'organisation qui opère ses propres agents.",
+            "From the business problem to an organisation that runs its own agents.",
+          )}
         </h1>
         <p className="mt-5 max-w-3xl text-[1.08rem] leading-relaxed text-pretty text-ink-2">
-          Une méthode en huit phases, les frameworks et les livrables de chaque étape, des ateliers pour
-          produire, un espace pour piloter votre mission et un copilote qui connaît tout cela.
+          {tr(
+            l,
+            "Une méthode en huit phases, les frameworks et les livrables de chaque étape, des ateliers pour produire, un espace pour piloter votre mission et un copilote qui connaît tout cela.",
+            "An eight-phase method, the frameworks and deliverables for each step, tools to produce them, a space to steer your mission and a copilot that knows all of it.",
+          )}
         </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <Link href="/methode" className={classesBouton("primaire")}>
-            Découvrir la méthode
+            {tr(l, "Découvrir la méthode", "Discover the method")}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
           <Link href="/guides/cas-fil-rouge" className={classesBouton("secondaire")}>
-            Lire le cas fil rouge
+            {tr(l, "Lire le cas fil rouge", "Read the running case")}
           </Link>
         </div>
       </section>
 
-      <ResumeMission definitions={definitionsPhases} />
+      <ResumeMission definitions={definitionsPhasesDe(l)} nomsFormats={nomsFormats} />
 
       <div className="mt-4">
         <BlocSituations />
@@ -87,11 +179,15 @@ export default function Accueil() {
 
       <section className="mt-14">
         <TitreSection
-          titre="Le métier FDE"
-          description="Ce qu'est le rôle, ce à quoi chacun s'engage, comment on y entre et comment on y progresse."
+          titre={tr(l, "Le métier FDE", "The FDE role")}
+          description={tr(
+            l,
+            "Ce qu'est le rôle, ce à quoi chacun s'engage, comment on y entre et comment on y progresse.",
+            "What the role is, what everyone commits to, how you get into it and how you progress.",
+          )}
         />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {METIER.map((m) => (
+          {metier(l).map((m) => (
             <CarteLien key={m.href} href={m.href} titre={m.titre} resume={m.resume} entete={<Pastille>{m.etiquette}</Pastille>} />
           ))}
         </div>
@@ -99,17 +195,28 @@ export default function Accueil() {
 
       <section className="mt-14">
         <TitreSection
-          titre="Le Parcours AI-Native"
-          description="Chaque phase a ses activités, ses livrables et un jalon avec critères de passage et signaux d'arrêt."
-          action={{ href: "/methode", nom: "Toute la méthode" }}
+          titre={tr(l, "Le Parcours AI-Native", "The AI-Native Journey")}
+          description={tr(
+            l,
+            "Chaque phase a ses activités, ses livrables et un jalon avec critères de passage et signaux d'arrêt.",
+            "Each phase has its activities, its deliverables and a gate with gate criteria and stop signals.",
+          )}
+          action={{ href: "/methode", nom: tr(l, "Toute la méthode", "The whole method") }}
         />
         <CarteParcours compact />
       </section>
 
       <section className="mt-14">
-        <TitreSection titre="Par où commencer" description="Quatre lectures pour être opérationnel dès la première semaine." />
+        <TitreSection
+          titre={tr(l, "Par où commencer", "Where to start")}
+          description={tr(
+            l,
+            "Quatre lectures pour être opérationnel dès la première semaine.",
+            "Four reads to be up and running from the first week.",
+          )}
+        />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {DEMARRER.map((d) => {
+          {demarrer(l).map((d) => {
             const id = d.href.split("/").pop()!;
             const doc = d.href.startsWith("/guides") ? getGuide(id) : getFramework(id);
             return (
@@ -127,9 +234,13 @@ export default function Accueil() {
 
       <section className="mt-14">
         <TitreSection
-          titre="Ateliers"
-          description="Des outils qui produisent un résultat exploitable, enregistrable dans votre mission."
-          action={{ href: "/outils", nom: "Tous les ateliers" }}
+          titre={tr(l, "Ateliers", "Tools")}
+          description={tr(
+            l,
+            "Des outils qui produisent un résultat exploitable, enregistrable dans votre mission.",
+            "Tools that produce a usable result you can save to your mission.",
+          )}
+          action={{ href: "/outils", nom: tr(l, "Tous les ateliers", "All tools") }}
         />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OUTILS.map((o) => {
@@ -157,7 +268,14 @@ export default function Accueil() {
       </section>
 
       <section className="mt-14">
-        <TitreSection titre="La bibliothèque" description="Tout le contenu est versionné et s'enrichit par pull request à chaque mission." />
+        <TitreSection
+          titre={tr(l, "La bibliothèque", "The library")}
+          description={tr(
+            l,
+            "Tout le contenu est versionné et s'enrichit par pull request à chaque mission.",
+            "All content is versioned and grows through pull requests on every mission.",
+          )}
+        />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {bibliotheque.map((b) => (
             <Link

@@ -1,12 +1,17 @@
 import Link from "@/components/Lien";
 import { Flag } from "lucide-react";
-import { phases } from "@/data/phases";
-import { FILS, TEMPS } from "@/data/referentiels";
+import { phasesDe } from "@/data/i18n/phases";
+import { referentiels } from "@/data/i18n/referentiels";
 import type { FilId } from "@/data/types";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
 import { cn } from "@/lib/cn";
 
 /** La carte du Parcours AI-Native : quatre temps, huit phases, trois fils transverses. */
-export function CarteParcours({ compact = false }: { compact?: boolean }) {
+export async function CarteParcours({ compact = false }: { compact?: boolean }) {
+  const l = await langue();
+  const { phases } = phasesDe(l);
+  const { FILS, TEMPS } = referentiels(l);
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-8">
@@ -43,7 +48,7 @@ export function CarteParcours({ compact = false }: { compact?: boolean }) {
                       <span className="titre-editorial text-[1.6rem] leading-none text-ink-3 group-hover:text-accent">
                         {p.numero}
                       </span>
-                      <span className="text-[0.68rem] text-ink-3">{p.duree.replace("semaines", "sem.")}</span>
+                      <span className="text-[0.68rem] text-ink-3">{tr(l, p.duree.replace("semaines", "sem."), p.duree.replace("weeks", "wks"))}</span>
                     </span>
                     <span className="mt-2 text-[0.92rem] font-semibold text-ink">{p.nom}</span>
                     {!compact && (
@@ -73,7 +78,11 @@ export function CarteParcours({ compact = false }: { compact?: boolean }) {
           </div>
         ))}
         <p className="mt-1 text-[0.72rem] text-ink-3">
-          Trois fils transverses courent sur toutes les phases : ils ne se traitent jamais « à la fin ».
+          {tr(
+            l,
+            "Trois fils transverses courent sur toutes les phases : ils ne se traitent jamais « à la fin ».",
+            "Three cross-cutting threads run through every phase: they are never left “for the end”.",
+          )}
         </p>
       </div>
     </div>
