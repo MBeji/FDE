@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Flag } from "lucide-react";
 import { IconeSituation } from "@/components/situations/icones";

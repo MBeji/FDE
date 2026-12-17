@@ -34,61 +34,68 @@ import {
 export interface LienNav {
   href: string;
   nom: string;
+  nomEn: string;
   icone: LucideIcon;
 }
 
-export const NAVIGATION: { titre: string; liens: LienNav[] }[] = [
+export const NAVIGATION: { titre: string; titreEn: string; liens: LienNav[] }[] = [
   {
     titre: "Piloter",
+    titreEn: "Steer",
     liens: [
-      { href: "/", nom: "Cockpit", icone: LayoutDashboard },
-      { href: "/situations", nom: "Par situation", icone: Signpost },
-      { href: "/missions", nom: "Mes missions", icone: BriefcaseBusiness },
-      { href: "/copilote", nom: "Copilote", icone: Sparkles },
+      { href: "/", nom: "Cockpit", nomEn: "Cockpit", icone: LayoutDashboard },
+      { href: "/situations", nom: "Par situation", nomEn: "By situation", icone: Signpost },
+      { href: "/missions", nom: "Mes missions", nomEn: "My missions", icone: BriefcaseBusiness },
+      { href: "/copilote", nom: "Copilote", nomEn: "Copilot", icone: Sparkles },
     ],
   },
   {
     titre: "Le métier",
+    titreEn: "The role",
     liens: [
-      { href: "/metier", nom: "Rôle & charte FDE", icone: IdCard },
-      { href: "/raci", nom: "RACI Design · Build", icone: Users },
-      { href: "/onboarding", nom: "Onboarding", icone: GraduationCap },
-      { href: "/competences", nom: "Compétences", icone: Award },
+      { href: "/metier", nom: "Rôle & charte FDE", nomEn: "FDE role & charter", icone: IdCard },
+      { href: "/raci", nom: "RACI Design · Build", nomEn: "RACI Design · Build", icone: Users },
+      { href: "/onboarding", nom: "Onboarding", nomEn: "Onboarding", icone: GraduationCap },
+      { href: "/competences", nom: "Compétences", nomEn: "Skills matrix", icone: Award },
     ],
   },
   {
     titre: "Méthode",
+    titreEn: "Method",
     liens: [
-      { href: "/methode", nom: "Parcours AI-Native", icone: Route },
-      { href: "/guides/socle-transformation-metier", nom: "Socle métier & processus", icone: Network },
-      { href: "/guides/cas-fil-rouge", nom: "Cas fil rouge", icone: BookMarked },
-      { href: "/outils", nom: "Ateliers", icone: Wrench },
+      { href: "/methode", nom: "Parcours AI-Native", nomEn: "AI-Native Journey", icone: Route },
+      { href: "/guides/socle-transformation-metier", nom: "Socle métier & processus", nomEn: "Business & process foundation", icone: Network },
+      { href: "/guides/cas-fil-rouge", nom: "Cas fil rouge", nomEn: "Running case", icone: BookMarked },
+      { href: "/outils", nom: "Ateliers", nomEn: "Workshops", icone: Wrench },
     ],
   },
   {
     titre: "Référentiels",
+    titreEn: "Reference library",
     liens: [
-      { href: "/frameworks", nom: "Frameworks", icone: Shapes },
-      { href: "/templates", nom: "Templates & livrables", icone: FileText },
-      { href: "/guides", nom: "Guides pratiques", icone: Compass },
-      { href: "/standards", nom: "Standards d'ingénierie", icone: ShieldCheck },
-      { href: "/cas-usage", nom: "Cas d'usage", icone: Lightbulb },
+      { href: "/frameworks", nom: "Frameworks", nomEn: "Frameworks", icone: Shapes },
+      { href: "/templates", nom: "Templates & livrables", nomEn: "Templates & deliverables", icone: FileText },
+      { href: "/guides", nom: "Guides pratiques", nomEn: "Practical guides", icone: Compass },
+      { href: "/standards", nom: "Standards d'ingénierie", nomEn: "Engineering standards", icone: ShieldCheck },
+      { href: "/cas-usage", nom: "Cas d'usage", nomEn: "Use cases", icone: Lightbulb },
     ],
   },
   {
     titre: "Assets IA",
+    titreEn: "AI assets",
     liens: [
-      { href: "/skills", nom: "Skills IA", icone: Blocks },
-      { href: "/skills/workflows", nom: "Workflows agentiques", icone: Waypoints },
-      { href: "/skills/gouvernance", nom: "Gouvernance des skills", icone: Landmark },
+      { href: "/skills", nom: "Skills IA", nomEn: "AI skills", icone: Blocks },
+      { href: "/skills/workflows", nom: "Workflows agentiques", nomEn: "Agentic workflows", icone: Waypoints },
+      { href: "/skills/gouvernance", nom: "Gouvernance des skills", nomEn: "Skills governance", icone: Landmark },
     ],
   },
   {
     titre: "Savoir",
+    titreEn: "Knowledge",
     liens: [
-      { href: "/savoir", nom: "Savoir terrain", icone: Library },
-      { href: "/savoir/contribuer", nom: "Contribuer", icone: PenLine },
-      { href: "/glossaire", nom: "Glossaire", icone: BookA },
+      { href: "/savoir", nom: "Savoir terrain", nomEn: "Field knowledge", icone: Library },
+      { href: "/savoir/contribuer", nom: "Contribuer", nomEn: "Contribute", icone: PenLine },
+      { href: "/glossaire", nom: "Glossaire", nomEn: "Glossary", icone: BookA },
     ],
   },
 ];

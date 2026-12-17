@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { CodeRaciPastille } from "@/components/raci/CodeRaci";

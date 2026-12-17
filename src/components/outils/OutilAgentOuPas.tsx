@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ActionsResultat } from "@/components/outils/commun";
 import { CLASSES_SAISIE, Carte, Champ, Pastille, Vide } from "@/components/ui";
 import { cn } from "@/lib/cn";

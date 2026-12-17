@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Pastille, Vide } from "@/components/ui";

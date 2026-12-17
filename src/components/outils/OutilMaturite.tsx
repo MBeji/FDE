@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, FlaskConical } from "lucide-react";
 import { Radar } from "@/components/charts/Radar";

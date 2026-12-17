@@ -22,20 +22,43 @@ function routeAgents(chemin: string): boolean {
   return chemin === "/api/mcp" || chemin === "/skills/catalogue.json" || /^\/skills\/[a-z0-9-]+\/SKILL\.md$/.test(chemin);
 }
 
+/** Routes servies hors langue : API, fichiers pour les machines, ressources statiques. */
+function horsLangue(chemin: string): boolean {
+  return chemin.startsWith("/api/") || routeAgents(chemin) || (/\.[a-z0-9]+$/i.test(chemin) && !chemin.endsWith(".json"));
+}
+
+/**
+ * Langue : les pages vivent sous app/[lang]. Les URL françaises n'ont pas de préfixe et sont
+ * réécrites vers /fr/… sans changer l'adresse affichée ; /fr/… est redirigé vers l'URL sans préfixe ;
+ * /en/… est servi tel quel.
+ */
+function routerLangue(request: NextRequest): NextResponse {
+  const chemin = request.nextUrl.pathname;
+  if (horsLangue(chemin) || chemin === "/en" || chemin.startsWith("/en/")) return NextResponse.next();
+  if (chemin === "/fr" || chemin.startsWith("/fr/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = chemin.slice(3) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = chemin === "/" ? "/fr" : `/fr${chemin}`;
+  return NextResponse.rewrite(url);
+}
+
 export function proxy(request: NextRequest) {
   const attendu = process.env.PORTAIL_MOT_DE_PASSE;
-  if (!attendu) return NextResponse.next();
+  if (!attendu) return routerLangue(request);
 
   const entete = request.headers.get("authorization");
   const jeton = process.env.SKILLS_JETON_AGENTS;
   if (jeton && entete?.startsWith("Bearer ") && routeAgents(request.nextUrl.pathname)) {
-    if (egaux(entete.slice(7).trim(), jeton)) return NextResponse.next();
+    if (egaux(entete.slice(7).trim(), jeton)) return routerLangue(request);
   }
   if (entete?.startsWith("Basic ")) {
     try {
       const decode = atob(entete.slice(6));
       const motDePasse = decode.slice(decode.indexOf(":") + 1);
-      if (egaux(motDePasse, attendu)) return NextResponse.next();
+      if (egaux(motDePasse, attendu)) return routerLangue(request);
     } catch {
       // En-tête mal formé : on redemande l'authentification.
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { CheckCircle2, ChevronDown, Clock, FileText, RotateCcw, Target, UserRound } from "lucide-react";
 import { ActionsExport, ElementCochable, LienRessource, dateDuJour, pourcentage } from "@/components/onboarding/commun";

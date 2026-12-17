@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/Lien";
+import { useCheminCourant, useT } from "@/i18n/client";
 import { useEffect, useRef } from "react";
 import { CircleHelp, X } from "lucide-react";
 import { useShell } from "@/components/shell/ShellProvider";
@@ -9,8 +9,9 @@ import { cn } from "@/lib/cn";
 import { NAVIGATION, estActif } from "@/lib/navigation";
 
 export function Logo({ className }: { className?: string }) {
+  const t = useT();
   return (
-    <Link href="/" className={cn("flex items-center gap-2.5", className)} aria-label="FDE Atlas, accueil">
+    <Link href="/" className={cn("flex items-center gap-2.5", className)} aria-label={t("FDE Atlas, accueil", "FDE Atlas, home")}>
       <svg viewBox="0 0 28 28" className="size-7 flex-none" aria-hidden>
         <rect width="28" height="28" rx="7" fill="var(--ink)" />
         <path
@@ -26,7 +27,7 @@ export function Logo({ className }: { className?: string }) {
       <span className="flex flex-col leading-none">
         <span className="text-[0.95rem] font-semibold tracking-tight text-ink">FDE Atlas</span>
         <span className="mt-1 text-[0.65rem] font-medium tracking-wide text-ink-3 uppercase">
-          Transformation AI-Native
+          {t("Transformation AI-Native", "AI-Native Transformation")}
         </span>
       </span>
     </Link>
@@ -34,12 +35,13 @@ export function Logo({ className }: { className?: string }) {
 }
 
 function Liens({ onNaviguer }: { onNaviguer?: () => void }) {
-  const pathname = usePathname();
+  const pathname = useCheminCourant();
+  const t = useT();
   return (
-    <nav aria-label="Navigation principale" className="flex flex-col gap-6">
+    <nav aria-label={t("Navigation principale", "Main navigation")} className="flex flex-col gap-6">
       {NAVIGATION.map((groupe) => (
         <div key={groupe.titre}>
-          <p className="surtitre mb-1.5 px-3">{groupe.titre}</p>
+          <p className="surtitre mb-1.5 px-3">{t(groupe.titre, groupe.titreEn)}</p>
           <ul className="flex flex-col gap-px">
             {groupe.liens.map((lien) => {
               const actif = estActif(pathname, lien.href);
@@ -58,7 +60,7 @@ function Liens({ onNaviguer }: { onNaviguer?: () => void }) {
                     )}
                   >
                     <Icone className={cn("size-4 flex-none", actif ? "text-accent" : "text-ink-3")} aria-hidden />
-                    <span className="truncate">{lien.nom}</span>
+                    <span className="truncate">{t(lien.nom, lien.nomEn)}</span>
                   </Link>
                 </li>
               );
@@ -71,7 +73,8 @@ function Liens({ onNaviguer }: { onNaviguer?: () => void }) {
 }
 
 function LienAide({ onNaviguer }: { onNaviguer?: () => void }) {
-  const actif = usePathname() === "/aide";
+  const actif = useCheminCourant() === "/aide";
+  const t = useT();
   return (
     <Link
       href="/aide"
@@ -83,7 +86,7 @@ function LienAide({ onNaviguer }: { onNaviguer?: () => void }) {
       )}
     >
       <CircleHelp className={cn("size-4 flex-none", actif ? "text-accent" : "text-ink-3")} aria-hidden />
-      Aide
+      {t("Aide", "Help")}
     </Link>
   );
 }
@@ -91,6 +94,7 @@ function LienAide({ onNaviguer }: { onNaviguer?: () => void }) {
 export function Sidebar() {
   const { menuOuvert, setMenuOuvert } = useShell();
   const boutonFermer = useRef<HTMLButtonElement>(null);
+  const t = useT();
 
   // À l'ouverture, le focus entre dans le tiroir ; à la fermeture, il revient au déclencheur.
   useEffect(() => {
@@ -114,7 +118,7 @@ export function Sidebar() {
           <LienAide />
         </div>
         <p className="flex-none px-5 pt-1 pb-3 text-[0.7rem] leading-relaxed text-ink-3">
-          Données de mission conservées sur ce poste uniquement.
+          {t("Données de mission conservées sur ce poste uniquement.", "Mission data stays on this device only.")}
         </p>
       </aside>
 
@@ -123,7 +127,7 @@ export function Sidebar() {
         <div className="hors-impression fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button
             type="button"
-            aria-label="Fermer le menu"
+            aria-label={t("Fermer le menu", "Close menu")}
             className="absolute inset-0 bg-scrim"
             onClick={() => setMenuOuvert(false)}
           />
@@ -135,7 +139,7 @@ export function Sidebar() {
                 type="button"
                 onClick={() => setMenuOuvert(false)}
                 className="rounded-lg p-2 text-ink-2 hover:bg-surface-2"
-                aria-label="Fermer le menu"
+                aria-label={t("Fermer le menu", "Close menu")}
               >
                 <X className="size-5" />
               </button>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, CalendarCheck, Scale } from "lucide-react";
 import { Carte, Pastille } from "@/components/ui";
 import { NIVEAUX, REFERENTIELS_EXTERNES, type NiveauStandard } from "@/data/standards";

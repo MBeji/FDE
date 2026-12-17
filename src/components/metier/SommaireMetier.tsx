@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight } from "lucide-react";
 import { SECTIONS_METIER } from "@/components/metier/commun";
 

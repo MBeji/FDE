@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useMemo } from "react";
 import { AlertTriangle, ChevronDown, Clock, MessageSquareQuote, Search, XCircle } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";

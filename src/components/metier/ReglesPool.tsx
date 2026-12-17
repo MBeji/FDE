@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import type { ReactNode } from "react";
 import { ArrowUpFromLine, CalendarClock, FileText, Info, ListChecks } from "lucide-react";
 import { SectionMetier } from "@/components/metier/commun";

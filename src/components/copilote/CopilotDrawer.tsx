@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/Lien";
+import { useCheminCourant, useLangue } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, BriefcaseBusiness, FileText, Library, RotateCcw, Sparkles, Square, X } from "lucide-react";
 import { Markdown } from "@/components/Markdown";
@@ -63,7 +63,8 @@ function inviteAutonome(question: string, mode: ModeCopilote, mission: string | 
 
 export function CopilotDrawer() {
   const { copiloteOuvert, setCopiloteOuvert, demande } = useShell();
-  const pathname = usePathname();
+  const pathname = useCheminCourant();
+  const langue = useLangue();
   const estClient = useEstClient();
   const { active } = useMissions();
 
@@ -106,7 +107,7 @@ export function CopilotDrawer() {
   const mission = estClient && active && avecMission ? contexteMission(active) : null;
 
   async function repondreHorsLigne(question: string) {
-    const index = await chargerIndex();
+    const index = await chargerIndex(langue);
     const ressources = chercher(index, question, false, 6);
     setMessages((m) => [
       ...m,

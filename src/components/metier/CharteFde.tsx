@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Ban, Check, Download, Printer } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { SectionMetier } from "@/components/metier/commun";

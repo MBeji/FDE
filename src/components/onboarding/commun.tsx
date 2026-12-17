@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowUpRight, Download } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";
 import { Bouton, Pastille } from "@/components/ui";

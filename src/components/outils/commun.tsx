@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { BookmarkPlus, Check, Download, RotateCcw } from "lucide-react";
 import { BoutonCopier } from "@/components/OngletsTemplate";

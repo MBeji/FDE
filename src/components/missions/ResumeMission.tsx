@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, Circle, Plus } from "lucide-react";
 import { Carte, Jauge, classesBouton } from "@/components/ui";
 import { PHASES_RESUME } from "@/data/referentiels";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { AlertTriangle, BriefcaseBusiness, CheckCircle2, Cpu, Target } from "lucide-react";
 import { SectionMetier } from "@/components/metier/commun";
 import { DOUBLE_COMPETENCE, MISSION_FDE, RESPONSABILITES, type MoitieCompetence } from "@/data/metier";

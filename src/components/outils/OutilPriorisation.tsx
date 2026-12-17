@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { ChevronDown, FlaskConical, Plus, Trash2 } from "lucide-react";
 import { Matrice } from "@/components/charts/Matrice";

@@ -1,7 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import type { ReactNode } from "react";
 import { Blocks, FileText, Shapes, Compass, Route, Library, type LucideIcon } from "lucide-react";
-import { PHASES_RESUME } from "@/data/referentiels";
+import { referentiels } from "@/data/i18n/referentiels";
+import { tr } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
 import type { PhaseId } from "@/data/types";
 import type { Titre } from "@/lib/content";
 
@@ -18,7 +20,7 @@ export function MiseEnPageDocument({ children, rail }: { children: ReactNode; ra
   );
 }
 
-export function BlocRail({ titre, children }: { titre: string; children: ReactNode }) {
+export function BlocRail({ titre, children }: { titre: ReactNode; children: ReactNode }) {
   return (
     <section>
       <p className="surtitre mb-2">{titre}</p>
@@ -27,11 +29,12 @@ export function BlocRail({ titre, children }: { titre: string; children: ReactNo
   );
 }
 
-export function Sommaire({ titres }: { titres: Titre[] }) {
+export async function Sommaire({ titres }: { titres: Titre[] }) {
   const niveau2 = titres.filter((t) => t.niveau === 2);
   if (niveau2.length < 2) return null;
+  const l = await langue();
   return (
-    <BlocRail titre="Sur cette page">
+    <BlocRail titre={tr(l, "Sur cette page", "On this page")}>
       <ul className="flex flex-col border-l border-line">
         {niveau2.map((t) => (
           <li key={t.id}>
@@ -82,13 +85,15 @@ export function ListeLiens({
   );
 }
 
-export function LiensPhases({ phases }: { phases: (PhaseId | "transverse")[] }) {
+export async function LiensPhases({ phases }: { phases: (PhaseId | "transverse")[] }) {
+  const l = await langue();
+  const { PHASES_RESUME } = referentiels(l);
   return (
     <ul className="flex flex-wrap gap-1.5">
       {phases.map((p) =>
         p === "transverse" ? (
           <li key={p} className="rounded-md border border-line px-2 py-0.5 text-[0.78rem] text-ink-2">
-            Toutes les phases
+            {tr(l, "Toutes les phases", "All phases")}
           </li>
         ) : (
           <li key={p}>

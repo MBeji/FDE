@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useState } from "react";
 import { ArrowRight, Download, Plus, Trash2 } from "lucide-react";
 import { Markdown } from "@/components/Markdown";

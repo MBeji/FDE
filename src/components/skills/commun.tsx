@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Bot, Hand } from "lucide-react";
 import { Pastille } from "@/components/ui";
 import type { RoleSkill, StatutSkill } from "@/lib/content";

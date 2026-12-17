@@ -1,3 +1,4 @@
+import { cheminLocal, type Langue } from "@/i18n/langues";
 /** Entrée de l'index de recherche, volontairement compacte (clés d'une lettre). */
 export interface EntreeRecherche {
   /** Type affiché. */
@@ -48,15 +49,15 @@ export function chercher(index: EntreeRecherche[], requete: string, strict = tru
     .map((r) => r.entree);
 }
 
-let cacheIndex: Promise<EntreeRecherche[]> | null = null;
+const cacheIndex: Partial<Record<Langue, Promise<EntreeRecherche[]>>> = {};
 
-/** Charge l'index une seule fois par session de navigation. */
-export function chargerIndex(): Promise<EntreeRecherche[]> {
-  cacheIndex ??= fetch("/recherche.json")
+/** Charge l'index de la langue une seule fois par session de navigation. */
+export function chargerIndex(langue: Langue): Promise<EntreeRecherche[]> {
+  cacheIndex[langue] ??= fetch(cheminLocal(langue, "/recherche.json"))
     .then((r) => (r.ok ? (r.json() as Promise<EntreeRecherche[]>) : []))
     .catch(() => {
-      cacheIndex = null;
+      delete cacheIndex[langue];
       return [];
     });
-  return cacheIndex;
+  return cacheIndex[langue];
 }

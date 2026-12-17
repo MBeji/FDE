@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Flag } from "lucide-react";
 import { phases } from "@/data/phases";
 import { FILS, TEMPS } from "@/data/referentiels";

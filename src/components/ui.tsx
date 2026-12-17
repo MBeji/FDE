@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import type { ComponentProps, ComponentType, KeyboardEvent, ReactNode } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,7 @@ export function EnTetePage({
   return (
     <header className="mb-8 lg:mb-10">
       {fil && (
-        <nav aria-label="Fil d'Ariane" className="hors-impression mb-4 flex flex-wrap items-center gap-1 text-[0.8rem] text-ink-3">
+        <nav aria-label="Breadcrumb" className="hors-impression mb-4 flex flex-wrap items-center gap-1 text-[0.8rem] text-ink-3">
           {fil.map((f) => (
             <span key={f.href} className="flex items-center gap-1">
               <Link href={f.href} className="hover:text-ink">
@@ -216,7 +216,7 @@ export function Jauge({ valeur, className, libelle }: { valeur: number; classNam
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={libelle ?? "Avancement"}
+      aria-label={libelle ?? "Progress"}
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-accent-soft", className)}
     >
       <div className="h-full rounded-full bg-series-1 transition-[width]" style={{ width: `${pct}%` }} />

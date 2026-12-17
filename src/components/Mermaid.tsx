@@ -105,7 +105,7 @@ export function Mermaid({ code }: { code: string }) {
       ref={conteneur}
       data-mermaid
       role="img"
-      aria-label="Diagramme"
+      aria-label="Diagram"
       className="defilement-fin mb-5 min-h-24 overflow-x-auto rounded-[10px] border border-line bg-surface p-4 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
     />
   );
