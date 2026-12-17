@@ -18,6 +18,14 @@ type and format) always come from the French page, so the two versions cannot dr
 | Guides | `id`, `titre`, `resume`, `duree` |
 | Field knowledge | `id`, `titre`, `resume`, `secteur` (empty string if empty in French) |
 
+Skills and workflows live in `skills/` in French. Their English versions go here, flat:
+`content-en/skills/<name>.md` and `content-en/workflows/<id>.md`.
+
+| Library | Front matter of the English file |
+| --- | --- |
+| Skills | `id` (the skill's `name`), `titre`, `description`, `entrees`, `sorties` (lists with the same number of items, in the same order as the French `metadata`) |
+| Workflows | `id`, `titre`, `resume`, `declencheur`, `resultat`, `etapes` (same number and order; each step has `intention`, and `controle` when the French step has one; no `skill` field) |
+
 The keys stay in French (`titre`, `resume`…): they are field names, not text. Quote every value with
 double quotes; never put a double quote inside a value (use “ ” instead).
 

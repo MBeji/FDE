@@ -145,6 +145,7 @@ export function CopilotDrawer() {
           mode,
           page: pathname,
           mission: mission ?? undefined,
+          langue,
         }),
       });
 

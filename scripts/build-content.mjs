@@ -411,6 +411,76 @@ function traduire(section, docsFr) {
   });
 }
 
+/**
+ * Skills et workflows : content-en/skills/<id>.md et content-en/workflows/<id>.md.
+ * Front matter d'un skill : id, titre, description, entrees, sorties (listes dans le même ordre que le
+ * français). D'un workflow : id, titre, resume, declencheur, resultat, etapes (même nombre et même ordre,
+ * chacune avec intention et, si le français en a un, controle). Le corps suit le français section par section.
+ */
+function listeTraduite(doc, champ, attendu) {
+  const v = doc.meta[champ];
+  if (!Array.isArray(v) || v.length !== attendu.length || v.some((x) => typeof x !== "string" || !x.trim())) {
+    signaler(doc.relatif, `champ « ${champ} » : ${attendu.length} textes attendus, dans l'ordre du français`);
+    return attendu;
+  }
+  return v.map((x) => x.trim());
+}
+
+function traduireSkills() {
+  const traductions = new Map(lireDossier("skills", dossierContenuEn).map((d) => [d.id, d]));
+  for (const id of traductions.keys()) {
+    if (!ids.skills.has(id)) signaler(traductions.get(id).relatif, `aucun skill « ${id} »`);
+  }
+  return skills.map((fr) => {
+    const doc = traductions.get(fr.id);
+    if (!doc) return { ...fr, traduit: false };
+    verifierLiens(doc.relatif, doc.corps);
+    return {
+      ...fr,
+      traduit: true,
+      titre: exigerTexte(doc, "titre"),
+      description: exigerTexte(doc, "description"),
+      entrees: listeTraduite(doc, "entrees", fr.entrees),
+      sorties: listeTraduite(doc, "sorties", fr.sorties),
+      corps: doc.corps,
+      titres: extraireTitres(doc.corps),
+      mots: compterMots(doc.corps),
+    };
+  });
+}
+
+function traduireWorkflows() {
+  const traductions = new Map(lireDossier("workflows", dossierContenuEn).map((d) => [d.id, d]));
+  for (const id of traductions.keys()) {
+    if (!idsWorkflows.has(id)) signaler(traductions.get(id).relatif, `aucun workflow « ${id} »`);
+  }
+  return workflows.map((fr) => {
+    const doc = traductions.get(fr.id);
+    if (!doc) return { ...fr, traduit: false };
+    verifierLiens(doc.relatif, doc.corps);
+    const etapes = Array.isArray(doc.meta.etapes) ? doc.meta.etapes : [];
+    if (etapes.length !== fr.etapes.length) signaler(doc.relatif, `${fr.etapes.length} étapes attendues, dans l'ordre du français`);
+    return {
+      ...fr,
+      traduit: true,
+      titre: exigerTexte(doc, "titre"),
+      resume: exigerTexte(doc, "resume"),
+      declencheur: exigerTexte(doc, "declencheur"),
+      resultat: exigerTexte(doc, "resultat"),
+      etapes: fr.etapes.map((e, i) => ({
+        ...e,
+        intention: typeof etapes[i]?.intention === "string" ? etapes[i].intention.trim() : e.intention,
+        controle: e.controle ? (typeof etapes[i]?.controle === "string" ? etapes[i].controle.trim() : e.controle) : e.controle,
+      })),
+      corps: doc.corps,
+      titres: extraireTitres(doc.corps),
+    };
+  });
+}
+
+const skillsEn = traduireSkills();
+const workflowsEn = traduireWorkflows();
+
 const frameworksEn = traduire("frameworks", frameworks);
 const templatesEn = traduire("templates", templates);
 const guidesEn = traduire("guides", guides);
@@ -448,8 +518,8 @@ fs.writeFileSync(
         templates: nettoyer(templatesEn),
         guides: nettoyer(guidesEn),
         savoir: nettoyer(savoirEn),
-        skills: nettoyer(marquer(skills, false)),
-        workflows: nettoyer(marquer(workflows, false)),
+        skills: nettoyer(skillsEn),
+        workflows: nettoyer(workflowsEn),
         taxonomieSkills,
       },
     },
@@ -464,7 +534,7 @@ console.log(
 );
 console.log(`Skills : ${skills.length} skills, ${workflows.length} workflows.`);
 const traduits = [frameworksEn, templatesEn, guidesEn, savoirEn].flat().filter((d) => d.traduit).length;
-console.log(`Traduction anglaise : ${traduits} pages sur ${total}.`);
+console.log(`Traduction anglaise : ${traduits} pages sur ${total} ; ${skillsEn.filter((d) => d.traduit).length} skills sur ${skills.length} ; ${workflowsEn.filter((d) => d.traduit).length} workflows sur ${workflows.length}.`);
 
 if (erreurs.length) {
   const titre = tolerant ? "avertissement(s)" : "erreur(s)";
