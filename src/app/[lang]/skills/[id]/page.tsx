@@ -8,44 +8,26 @@ import { Markdown } from "@/components/Markdown";
 import { ActionsSkill } from "@/components/skills/ActionsSkill";
 import { LigneFiche, PastilleRole, PastilleStatut } from "@/components/skills/commun";
 import { EnTetePage, Pastille } from "@/components/ui";
-import { OUTILS } from "@/data/referentiels";
-import {
-  getFicheSavoir,
-  getFramework,
-  getGuide,
-  getSkill,
-  getTemplate,
-  resoudre,
-  skills,
-  taxonomieSkills,
-} from "@/lib/content";
-import {
-  nomCasUsage,
-  nomDiffusion,
-  nomDomaine,
-  nomEtape,
-  nomProprietaire,
-  nomRole,
-  nomSousProcessus,
-  nomStatut,
-  nomTechnologie,
-  rangEtape,
-  skillBrut,
-  skillsAval,
-  workflowsDuSkill,
-} from "@/lib/skills";
+import { AvisTraduction } from "@/components/AvisTraduction";
+import { referentiels } from "@/data/i18n/referentiels";
+import { LOCALE, tr, type Langue } from "@/i18n/langues";
+import { langue } from "@/i18n/serveur";
+import { contenuDe, getSkill as getSkillFr, resoudre, skills } from "@/lib/content";
+import { libellesSkills, rangEtape, skillBrut, skillsAval, workflowsDuSkill } from "@/lib/skills";
 
 export function generateStaticParams() {
   return skills.map((s) => ({ id: s.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/skills/[id]">): Promise<Metadata> {
-  const s = getSkill((await params).id);
+  const s = contenuDe(await langue()).getSkill((await params).id);
   return s ? { title: `${s.titre} · Skill`, description: s.description } : {};
 }
 
-const dateLongue = (iso: string) =>
-  iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "—";
+const dateLongue = (l: Langue, iso: string) =>
+  iso
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(LOCALE[l], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : "—";
 
 function ListeTextes({ elements }: { elements: string[] }) {
   return (
@@ -61,12 +43,35 @@ function ListeTextes({ elements }: { elements: string[] }) {
 }
 
 export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[id]">) {
+  const l = await langue();
+  const { getFicheSavoir, getFramework, getGuide, getSkill, getTemplate, getWorkflow } = contenuDe(l);
+  const { OUTILS } = referentiels(l);
+  const {
+    taxonomie,
+    nomCasUsage,
+    nomDiffusion,
+    nomDomaine,
+    nomEtape,
+    nomProprietaire,
+    nomRole,
+    nomSousProcessus,
+    nomStatut,
+    nomTechnologie,
+  } = libellesSkills(l);
   const s = getSkill((await params).id);
   if (!s) notFound();
+  // Le fichier brut reste celui du dépôt, en français : c'est ce qu'un agent charge.
+  const brut = skillBrut(getSkillFr(s.id) ?? s);
 
   const amont = resoudre(s.prerequis, getSkill);
-  const aval = skillsAval(s.id);
-  const dansWorkflows = workflowsDuSkill(s.id);
+  const aval = resoudre(
+    skillsAval(s.id).map((x) => x.id),
+    getSkill,
+  );
+  const dansWorkflows = resoudre(
+    workflowsDuSkill(s.id).map((w) => w.id),
+    getWorkflow,
+  );
   const remplacant = s.remplacePar ? getSkill(s.remplacePar) : undefined;
   const templatesLies = resoudre(s.ressources.templates, getTemplate);
   const frameworksLies = resoudre(s.ressources.frameworks, getFramework);
@@ -79,55 +84,61 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
       rail={
         <>
           <BoutonCopilote
-            brouillon={`Applique le skill « ${s.titre} » à ma mission, en suivant sa procédure et ses garde-fous. Voici les entrées dont je dispose : `}
+            brouillon={tr(
+              l,
+              `Applique le skill « ${s.titre} » à ma mission, en suivant sa procédure et ses garde-fous. Voici les entrées dont je dispose : `,
+              `Apply the “${s.titre}” skill to my mission, following its procedure and guardrails. Here are the inputs I have: `,
+            )}
             className="self-start"
           >
-            Appliquer avec le copilote
+            {tr(l, "Appliquer avec le copilote", "Apply with the copilot")}
           </BoutonCopilote>
           <Sommaire titres={s.titres} />
-          <BlocRail titre="Classification">
+          <BlocRail titre={tr(l, "Classification", "Classification")}>
             <dl>
-              <LigneFiche libelle="Étape">
+              <LigneFiche libelle={tr(l, "Étape", "Stage")}>
                 <Link href={`/skills#groupe-${s.etape}`} className="hover:text-accent">
                   {rangEtape(s.etape)}. {nomEtape(s.etape)}
                 </Link>
               </LigneFiche>
-              <LigneFiche libelle="Sous-processus">{nomSousProcessus(s.etape, s.sousProcessus)}</LigneFiche>
-              <LigneFiche libelle="Rôle">
+              <LigneFiche libelle={tr(l, "Sous-processus", "Sub-process")}>{nomSousProcessus(s.etape, s.sousProcessus)}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Rôle", "Role")}>
                 <Link href={`/skills?role=${s.role}`} className="hover:text-accent">
                   {nomRole(s.role)}
                 </Link>
               </LigneFiche>
-              <LigneFiche libelle="Domaine">{nomDomaine(s.domaine)}</LigneFiche>
-              <LigneFiche libelle="Technologies">
-                {s.technologies.length ? s.technologies.map(nomTechnologie).join(", ") : "Indépendant de la technologie"}
+              <LigneFiche libelle={tr(l, "Domaine", "Domain")}>{nomDomaine(s.domaine)}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Technologies", "Technologies")}>
+                {s.technologies.length
+                  ? s.technologies.map(nomTechnologie).join(", ")
+                  : tr(l, "Indépendant de la technologie", "Technology-independent")}
               </LigneFiche>
-              <LigneFiche libelle="Cas d'usage">{s.casUsage.map(nomCasUsage).join(", ")}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Cas d'usage", "Use cases")}>{s.casUsage.map(nomCasUsage).join(", ")}</LigneFiche>
             </dl>
           </BlocRail>
           {s.phases.length > 0 && (
-            <BlocRail titre="Parcours AI-Native">
+            <BlocRail titre={tr(l, "Parcours AI-Native", "AI-Native Journey")}>
               <LiensPhases phases={s.phases} />
             </BlocRail>
           )}
-          <BlocRail titre="Ce qu'il consomme">
+          <BlocRail titre={tr(l, "Ce qu'il consomme", "What it consumes")}>
             <ListeTextes elements={s.entrees} />
           </BlocRail>
-          <BlocRail titre="Ce qu'il produit">
+          <BlocRail titre={tr(l, "Ce qu'il produit", "What it produces")}>
             <ListeTextes elements={s.sorties} />
           </BlocRail>
           {amont.length > 0 && (
-            <BlocRail titre="Skills en amont">
+            <BlocRail titre={tr(l, "Skills en amont", "Upstream skills")}>
               <ListeLiens section="skills" elements={amont} />
             </BlocRail>
           )}
           {aval.length > 0 && (
-            <BlocRail titre="Skills en aval">
+            <BlocRail titre={tr(l, "Skills en aval", "Downstream skills")}>
               <ListeLiens section="skills" elements={aval} />
             </BlocRail>
           )}
           {dansWorkflows.length > 0 && (
-            <BlocRail titre="Workflows qui le mobilisent">
+            <BlocRail titre={tr(l, "Workflows qui le mobilisent", "Workflows that use it")}>
               <ul className="flex flex-col gap-1">
                 {dansWorkflows.map((w) => (
                   <li key={w.id}>
@@ -144,23 +155,23 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
             </BlocRail>
           )}
           {templatesLies.length > 0 && (
-            <BlocRail titre="Templates">
+            <BlocRail titre={tr(l, "Templates", "Templates")}>
               <ListeLiens section="templates" elements={templatesLies} />
             </BlocRail>
           )}
           {frameworksLies.length > 0 && (
-            <BlocRail titre="Frameworks">
+            <BlocRail titre={tr(l, "Frameworks", "Frameworks")}>
               <ListeLiens section="frameworks" elements={frameworksLies} />
             </BlocRail>
           )}
           {(guidesLies.length > 0 || savoirLie.length > 0) && (
-            <BlocRail titre="Guides et savoir terrain">
+            <BlocRail titre={tr(l, "Guides et savoir terrain", "Guides and field knowledge")}>
               <ListeLiens section="guides" elements={guidesLies} />
               <ListeLiens section="savoir" elements={savoirLie} />
             </BlocRail>
           )}
           {(outilsLies.length > 0 || s.ressources.standards.length > 0) && (
-            <BlocRail titre="Ateliers et standards">
+            <BlocRail titre={tr(l, "Ateliers et standards", "Tools and standards")}>
               <ul className="flex flex-wrap gap-1.5">
                 {outilsLies.map((o) => (
                   <li key={o.id}>
@@ -179,27 +190,27 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
               </ul>
             </BlocRail>
           )}
-          <BlocRail titre="Gouvernance">
+          <BlocRail titre={tr(l, "Gouvernance", "Governance")}>
             <dl>
-              <LigneFiche libelle="Propriétaire">{nomProprietaire(s.proprietaire)}</LigneFiche>
-              <LigneFiche libelle="Diffusion">{nomDiffusion(s.diffusion)}</LigneFiche>
-              <LigneFiche libelle="Révisé le">{dateLongue(s.reviseLe)}</LigneFiche>
-              <LigneFiche libelle="Fichier">
+              <LigneFiche libelle={tr(l, "Propriétaire", "Owner")}>{nomProprietaire(s.proprietaire)}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Diffusion", "Distribution")}>{nomDiffusion(s.diffusion)}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Révisé le", "Revised on")}>{dateLongue(l, s.reviseLe)}</LigneFiche>
+              <LigneFiche libelle={tr(l, "Fichier", "File")}>
                 <span className="font-mono text-[0.72rem] break-all text-ink-2">{s.fichier}</span>
               </LigneFiche>
             </dl>
             <Link href="/skills/gouvernance" className="mt-2 inline-flex items-center gap-1 text-[0.8rem] font-medium text-accent hover:underline">
-              Proposer une évolution
+              {tr(l, "Proposer une évolution", "Propose a change")}
               <ArrowRight className="size-3" aria-hidden />
             </Link>
           </BlocRail>
-          <BlocRail titre="Historique des versions">
+          <BlocRail titre={tr(l, "Historique des versions", "Version history")}>
             <ol className="flex flex-col gap-2.5">
               {s.historique.map((h) => (
                 <li key={h.version} className="text-[0.82rem] leading-snug">
                   <p className="text-ink">
                     <span className="font-mono font-semibold">{h.version}</span>
-                    <span className="text-ink-3"> · {dateLongue(h.date)}</span>
+                    <span className="text-ink-3"> · {dateLongue(l, h.date)}</span>
                   </p>
                   <ul className="mt-0.5 text-ink-2">
                     {h.notes.map((n) => (
@@ -213,8 +224,9 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
         </>
       }
     >
+      {!s.traduit && <AvisTraduction />}
       <EnTetePage
-        fil={[{ href: "/skills", nom: "Skills IA" }]}
+        fil={[{ href: "/skills", nom: tr(l, "Skills IA", "AI skills") }]}
         surtitre={`${nomEtape(s.etape)} · ${nomSousProcessus(s.etape, s.sousProcessus)}`}
         titre={s.titre}
         chapo={s.description}
@@ -225,9 +237,9 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
             <PastilleStatut statut={s.statut} nom={nomStatut(s.statut)} />
             <Pastille className="font-mono">v{s.version}</Pastille>
             <Pastille className="font-mono">{s.id}</Pastille>
-            {s.aReviser && <Pastille ton="alerte">À réviser</Pastille>}
+            {s.aReviser && <Pastille ton="alerte">{tr(l, "À réviser", "Due for review")}</Pastille>}
           </div>
-          <ActionsSkill id={s.id} brut={skillBrut(s)} />
+          <ActionsSkill id={s.id} brut={brut} />
         </div>
       </EnTetePage>
 
@@ -235,11 +247,11 @@ export default async function PageSkill({ params }: PageProps<"/[lang]/skills/[i
         <aside className="mb-6 flex gap-3 rounded-[10px] border border-warning/50 bg-warning-soft px-4 py-3.5 text-[0.9rem] leading-relaxed text-ink">
           <TriangleAlert className="mt-0.5 size-4 flex-none text-warning-ink" aria-hidden />
           <p>
-            {taxonomieSkills.statuts.find((x) => x.id === s.statut)?.resume}
+            {taxonomie.statuts.find((x) => x.id === s.statut)?.resume}
             {remplacant && (
               <>
                 {" "}
-                Remplacé par{" "}
+                {tr(l, "Remplacé par", "Replaced by")}{" "}
                 <Link href={`/skills/${remplacant.id}`} className="font-medium text-accent hover:underline">
                   {remplacant.titre}
                 </Link>

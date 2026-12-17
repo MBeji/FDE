@@ -1,10 +1,12 @@
 import "server-only";
+import type { Langue } from "@/i18n/langues";
 import {
   skills,
   taxonomieSkills,
   workflows,
   type EntreeTaxonomie,
   type Skill,
+  type TaxonomieSkills,
   type Workflow,
 } from "@/lib/content";
 
@@ -42,6 +44,259 @@ export const nomDiffusion = nomDe(taxonomieSkills.diffusions);
 export function nomSousProcessus(etape: string, sousProcessus: string): string {
   const e = taxonomieSkills.etapes.find((x) => x.id === etape);
   return e?.sousProcessus.find((s) => s.id === sousProcessus)?.nom ?? sousProcessus;
+}
+
+/* ------------------------------------------------------------------ */
+/* Libellés anglais de la taxonomie                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Noms anglais des entrées de skills/taxonomie.json, par identifiant. Le fichier reste en français
+ * (il est servi tel quel aux agents) ; seules les pages anglaises du portail lisent ces libellés.
+ * Une entrée absente d'ici garde son nom français.
+ */
+const TAXONOMIE_EN: {
+  etapes: Record<string, { nom: string; resume: string; sousProcessus: Record<string, string> }>;
+  roles: Record<string, { nom: string; resume?: string }>;
+  domaines: Record<string, { nom: string; resume?: string }>;
+  technologies: Record<string, { nom: string; resume?: string }>;
+  casUsage: Record<string, { nom: string; resume?: string }>;
+  statuts: Record<string, { nom: string; resume?: string }>;
+  proprietaires: Record<string, { nom: string; resume?: string }>;
+  diffusions: Record<string, { nom: string; resume?: string }>;
+} = {
+  etapes: {
+    "avant-vente": {
+      nom: "Pre-sales",
+      resume: "Decide whether to go for it, understand the need, check it is feasible and say what it will cost.",
+      sousProcessus: {
+        qualification: "Opportunity qualification",
+        "analyse-besoin": "Needs analysis",
+        faisabilite: "Feasibility study",
+        estimation: "Effort and cost estimation",
+      },
+    },
+    "appel-offres": {
+      nom: "Responding to tenders",
+      resume: "Read the tender, trace every requirement, build the solution and write a bid that holds up.",
+      sousProcessus: {
+        "analyse-consultation": "Analysis of the specifications",
+        exigences: "Requirements identification",
+        solution: "Solution design",
+        offre: "Writing the technical and commercial bid",
+        soutenance: "Bid defence",
+      },
+    },
+    cadrage: {
+      nom: "Framing and diagnosis",
+      resume: "Pose the right problem, measure the starting point and choose where to create value.",
+      sousProcessus: {
+        cadrage: "Mission framing",
+        diagnostic: "Diagnosis of the business, data and information system",
+        ciblage: "Targeting and business case",
+      },
+    },
+    conception: {
+      nom: "Design",
+      resume: "Rebuild the process, settle the architecture, record the choices and specify what will be built.",
+      sousProcessus: {
+        "processus-cible": "Target process",
+        architecture: "Functional and technical architecture",
+        "choix-technologiques": "Technology choices",
+        specifications: "Specifications and detailed design",
+      },
+    },
+    developpement: {
+      nom: "Development",
+      resume: "Produce the code and prompts, apply the standards, review and integrate with the information system.",
+      sousProcessus: {
+        "generation-code": "Code generation",
+        standards: "Applying the standards",
+        revue: "Code reviews",
+        integration: "Integration",
+      },
+    },
+    tests: {
+      nom: "Testing and validation",
+      resume: "Say how we prove it works, automate it, and check it all the way to real conditions.",
+      sousProcessus: {
+        strategie: "Test strategy",
+        automatisation: "Automation",
+        fonctionnel: "Functional testing",
+        technique: "Technical testing",
+        "non-regression": "Regression testing",
+        "evaluation-agents": "Agent evaluation",
+        pilote: "Pilot in real conditions",
+      },
+    },
+    deploiement: {
+      nom: "Deployment",
+      resume: "Prepare the environments, industrialise the delivery pipeline, go live and confirm it.",
+      sousProcessus: {
+        environnements: "Environment preparation",
+        "ci-cd": "CI/CD",
+        "mise-en-production": "Go-live",
+        validation: "Post-deployment validation",
+      },
+    },
+    livraison: {
+      nom: "Delivery",
+      resume: "Document, transfer skills, hand over and support the client until they are self-sufficient.",
+      sousProcessus: {
+        documentation: "Documentation",
+        transfert: "Skills transfer",
+        passation: "Handover",
+        accompagnement: "Client support",
+      },
+    },
+    exploitation: {
+      nom: "Operations and maintenance",
+      resume: "Run the service: support, monitoring, incidents, continuous improvement and changes.",
+      sousProcessus: {
+        support: "Support",
+        monitoring: "Monitoring",
+        incidents: "Incident management",
+        amelioration: "Continuous improvement",
+        maintenance: "Maintenance and changes",
+      },
+    },
+    pilotage: {
+      nom: "Steering and capitalisation",
+      resume: "The cross-cutting activities: steer the mission, measure value, capitalise and keep the library alive.",
+      sousProcessus: {
+        pilotage: "Mission steering",
+        valeur: "Value measurement",
+        capitalisation: "Capitalisation",
+        bibliotheque: "Library upkeep",
+      },
+    },
+  },
+  roles: {
+    design: { nom: "FDE Design", resume: "The problem, the target, the value, adoption." },
+    build: { nom: "FDE Build", resume: "The architecture, the agents, the proof, production." },
+    binome: { nom: "Design + Build", resume: "An activity carried by both: each holds their half." },
+  },
+  domaines: {
+    commerce: { nom: "Sales and offers" },
+    conseil: { nom: "Consulting and business transformation" },
+    architecture: { nom: "Architecture" },
+    ingenierie: { nom: "Software engineering" },
+    "ia-agents": { nom: "AI and agents" },
+    qualite: { nom: "Quality and testing" },
+    ops: { nom: "DevOps and operations" },
+    securite: { nom: "Security and compliance" },
+    changement: { nom: "Change and adoption" },
+    pilotage: { nom: "Steering and value" },
+  },
+  technologies: {
+    "llm-agents": { nom: "LLMs and agents" },
+    "rag-connaissance": { nom: "RAG and memory" },
+    "mcp-outils": { nom: "Tools and protocols (MCP, A2A)" },
+    "api-integration": { nom: "APIs and IT integration" },
+    donnees: { nom: "Data" },
+    cloud: { nom: "Cloud and infrastructure" },
+    "ci-cd": { nom: "CI/CD and DevSecOps" },
+    observabilite: { nom: "Observability" },
+    "tests-evals": { nom: "Testing and evaluations" },
+    "process-mining": { nom: "Process mining and BPMN" },
+  },
+  casUsage: {
+    "tout-projet": { nom: "Any project", resume: "Applies whatever the type of solution." },
+    assistant: { nom: "Assistant", resume: "Model call, assistant or retrieval-augmented generation (RAG)." },
+    workflow: { nom: "Workflow", resume: "Code-driven sequence, process automation." },
+    agent: { nom: "Agent", resume: "An agent that chooses its actions and uses tools." },
+    "multi-agents": { nom: "Multi-agent", resume: "Several coordinated agents." },
+    application: { nom: "Conventional application", resume: "Software or integration with no generative AI component." },
+  },
+  statuts: {
+    brouillon: { nom: "Draft", resume: "Being written. Visible in the portal, never served to agents." },
+    "en-revue": { nom: "In review", resume: "Complete, awaiting the owner's review. Never served to agents." },
+    publie: { nom: "Published", resume: "Validated and merged. Served to agents by the catalogue and the MCP server." },
+    deprecie: { nom: "Deprecated", resume: "Replaced or abandoned. Still available to read, no longer served to agents." },
+  },
+  proprietaires: {
+    "avant-vente": { nom: "Pre-sales leads", resume: "Answer for the pre-sales and tender-response skills." },
+    design: {
+      nom: "FDE Design leads",
+      resume: "Answer for the framing, business design, adoption and steering skills.",
+    },
+    build: {
+      nom: "FDE Build leads",
+      resume: "Answer for the architecture, development, testing, deployment and operations skills.",
+    },
+    bibliotheque: {
+      nom: "Library guardians",
+      resume: "Look after the format, the taxonomy and the skills that keep the library alive.",
+    },
+  },
+  diffusions: {
+    interne: { nom: "Internal", resume: "Reserved for the pool and its agents. Does not leave the company." },
+    client: { nom: "Transferable to the client", resume: "May be handed over to the client's team and agents at transfer." },
+  },
+};
+
+const traduire = (liste: EntreeTaxonomie[], noms: Record<string, { nom: string; resume?: string }>) =>
+  liste.map((x) => ({ ...x, nom: noms[x.id]?.nom ?? x.nom, ...(x.resume ? { resume: noms[x.id]?.resume ?? x.resume } : {}) }));
+
+const TAXONOMIE_ANGLAISE: TaxonomieSkills = {
+  ...taxonomieSkills,
+  etapes: taxonomieSkills.etapes.map((e) => {
+    const en = TAXONOMIE_EN.etapes[e.id];
+    return {
+      ...e,
+      nom: en?.nom ?? e.nom,
+      resume: en?.resume ?? e.resume,
+      sousProcessus: e.sousProcessus.map((sp) => ({ ...sp, nom: en?.sousProcessus[sp.id] ?? sp.nom })),
+    };
+  }),
+  roles: traduire(taxonomieSkills.roles, TAXONOMIE_EN.roles),
+  domaines: traduire(taxonomieSkills.domaines, TAXONOMIE_EN.domaines),
+  technologies: traduire(taxonomieSkills.technologies, TAXONOMIE_EN.technologies),
+  casUsage: traduire(taxonomieSkills.casUsage, TAXONOMIE_EN.casUsage),
+  statuts: traduire(taxonomieSkills.statuts, TAXONOMIE_EN.statuts),
+  proprietaires: traduire(taxonomieSkills.proprietaires, TAXONOMIE_EN.proprietaires),
+  diffusions: traduire(taxonomieSkills.diffusions, TAXONOMIE_EN.diffusions),
+};
+
+/** Noms anglais des sections d'un SKILL.md, dans le même ordre que SECTIONS_SKILL. */
+const SECTIONS_SKILL_EN = [
+  "Mission",
+  "When to use it",
+  "Inputs",
+  "Procedure",
+  "Deliverable",
+  "Quality criteria",
+  "Guardrails",
+  "Next steps",
+];
+
+/** La taxonomie des skills dans la langue d'affichage. Les identifiants ne changent pas. */
+export function taxonomieDe(langue: Langue): TaxonomieSkills {
+  return langue === "en" ? TAXONOMIE_ANGLAISE : taxonomieSkills;
+}
+
+/**
+ * Libellés de la bibliothèque de skills pour les pages du portail, dans la langue d'affichage :
+ * const L = libellesSkills(l); L.nomEtape(s.etape).
+ */
+export function libellesSkills(langue: Langue) {
+  const t = taxonomieDe(langue);
+  return {
+    taxonomie: t,
+    nomEtape: nomDe(t.etapes),
+    nomRole: nomDe(t.roles),
+    nomDomaine: nomDe(t.domaines),
+    nomTechnologie: nomDe(t.technologies),
+    nomCasUsage: nomDe(t.casUsage),
+    nomStatut: nomDe(t.statuts),
+    nomProprietaire: nomDe(t.proprietaires),
+    nomDiffusion: nomDe(t.diffusions),
+    nomSousProcessus(etape: string, sousProcessus: string): string {
+      const e = t.etapes.find((x) => x.id === etape);
+      return e?.sousProcessus.find((sp) => sp.id === sousProcessus)?.nom ?? sousProcessus;
+    },
+    sectionsSkill: langue === "en" ? SECTIONS_SKILL_EN : SECTIONS_SKILL,
+  };
 }
 
 /** Rang de l'étape dans le cycle de vie (1 à n). */

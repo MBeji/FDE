@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { CarteLien, Pastille, Vide } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { useEstClient } from "@/lib/stockage";
 
@@ -38,13 +39,15 @@ export function Bibliotheque({
   elements,
   filtres,
   groupes,
-  placeholder = "Filtrer…",
+  placeholder,
 }: {
   elements: ElementBibliotheque[];
   filtres: FiltreBibliotheque[];
   groupes?: { valeur: string; nom: string; description?: string }[];
   placeholder?: string;
 }) {
+  const t = useT();
+  const texteRecherche = placeholder ?? t("Filtrer…", "Filter…");
   const estClient = useEstClient();
   const [requete, setRequete] = useState("");
   const [choix, setChoix] = useState<Record<string, string> | null>(null);
@@ -71,7 +74,7 @@ export function Bibliotheque({
       }
       if (!termes.length) return true;
       const texte = normaliser(`${e.titre} ${e.resume} ${e.motsCles ?? ""}`);
-      return termes.every((t) => texte.includes(t));
+      return termes.every((terme) => texte.includes(terme));
     });
   }, [elements, actifs, requete]);
 
@@ -95,8 +98,8 @@ export function Bibliotheque({
           <input
             value={requete}
             onChange={(e) => setRequete(e.target.value)}
-            placeholder={placeholder}
-            aria-label={placeholder}
+            placeholder={texteRecherche}
+            aria-label={texteRecherche}
             className="h-9 flex-1 bg-transparent text-[0.875rem] outline-none placeholder:text-ink-3"
           />
           <span className="flex-none text-[0.75rem] text-ink-3 tabular-nums">
@@ -137,13 +140,15 @@ export function Bibliotheque({
             className="flex items-center gap-1 self-start text-[0.78rem] font-medium text-accent hover:underline"
           >
             <X className="size-3" aria-hidden />
-            Effacer les filtres
+            {t("Effacer les filtres", "Clear filters")}
           </button>
         )}
       </div>
 
       {!visibles.length && (
-        <Vide titre="Aucun résultat">Élargissez la recherche ou effacez les filtres.</Vide>
+        <Vide titre={t("Aucun résultat", "No results")}>
+          {t("Élargissez la recherche ou effacez les filtres.", "Broaden the search or clear the filters.")}
+        </Vide>
       )}
 
       <div className="flex flex-col gap-10">
