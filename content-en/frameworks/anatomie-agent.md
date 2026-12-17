@@ -76,11 +76,11 @@ During the prototype, diagnostic errors analysed one by one most often traced ba
 
 ## Pitfalls to avoid
 
-- **Solving everything in the prompt.** Remedy: for each critical rule, name the code mechanism that enforces it.
-- **Forgetting the stop condition.** An agent with no step ceiling ends up looping. Remedy: step, cost and duration budgets in the agent sheet, tested on the adversarial set.
-- **Changing the model at the first defect.** Remedy: attribute each error to a component before any decision; the model comes last.
-- **Adding observability after go-live.** Remedy: require the complete trace from the prototype onwards; it feeds the evaluations.
-- **Giving every tool to every agent.** Remedy: a tool is granted only if it serves the mission written in one sentence.
+- **Solving everything in the prompt.** Countermeasure: for each critical rule, name the code mechanism that enforces it.
+- **Forgetting the stop condition.** An agent with no step ceiling ends up looping. Countermeasure: step, cost and duration budgets in the agent sheet, tested on the adversarial set.
+- **Changing the model at the first defect.** Countermeasure: attribute each error to a component before any decision; the model comes last.
+- **Adding observability after go-live.** Countermeasure: require the complete trace from the prototype onwards; it feeds the evaluations.
+- **Giving every tool to every agent.** Countermeasure: a tool is granted only if it serves the mission written in one sentence.
 
 ## Going further
 

@@ -45,10 +45,10 @@ Verification: over 12 months of timestamped tickets, compare the wait of tickets
 
 ## Pitfalls to avoid
 
-- **Stopping at the first why.** “Tier 2 is overloaded” leads to hiring. Remedy: keep going until you reach a cause you can fix.
-- **Ending at a person.** “The advisor made a mistake” is never a root cause. Remedy: look for what made the mistake possible.
-- **An unverified root cause.** Remedy: a measurement that confirms it, or it stays a hypothesis.
-- **Fixing the prompt after every agent error.** Remedy: classify errors by family, tools and context included, before fixing anything.
+- **Stopping at the first why.** “Tier 2 is overloaded” leads to hiring. Countermeasure: keep going until you reach a cause you can fix.
+- **Ending at a person.** “The advisor made a mistake” is never a root cause. Countermeasure: look for what made the mistake possible.
+- **An unverified root cause.** Countermeasure: a measurement that confirms it, or it stays a hypothesis.
+- **Fixing the prompt after every agent error.** Countermeasure: classify errors by family, tools and context included, before fixing anything.
 
 ## Going further
 
